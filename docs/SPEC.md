@@ -14,7 +14,7 @@
 
 ## 2. 交付物形态
 
-一个 DSH skill 插件包：`ui-studio-skill-dsh` v0.3.2，MIT。
+一个 DSH skill 插件包：`ui-studio-skill-dsh` v0.3.3，MIT。
 装进 `~/.dsh/profiles/desktop`，注册 5 个 skill + 3 个零模型命令。
 
 **不做**：桌面 UI 面板、daemon、任何联网服务、任何付费/推广内容。
@@ -196,7 +196,7 @@ ui-studio-skill-dsh/
 每篇验收：≤8KB；开头 3 行说明"什么时候读这篇"；至少 6 条带数值或可观察判据的规则；末尾一行来源标注。
 
 ### 6.10 根文件［scaffold］
-- `package.json`：name `ui-studio-skill-dsh`、version `0.3.2`、MIT、`type: module`、`main: ./lib/index.js`、
+- `package.json`：name `ui-studio-skill-dsh`、version `0.3.3`、MIT、`type: module`、`main: ./lib/index.js`、
   exports 含 `.` 与 `./package.json`、`files` 列全、`dsh.bundle.patch: ./cordis.patch.yml`、`engines.node >= 20`。
 - `cordis.patch.yml`：**两条 insert**——(1) `@deepseek-ai/dsh-skill-filesystem`，`includeDefaultRoots: false`，
   `bundledSkillDir` 用与 humanizer/open-design 相同的 `!!js` 表达式从 `baseUrl` 解析本包 `skills` 目录；

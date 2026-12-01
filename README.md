@@ -3,7 +3,7 @@
 A DeepSeek Harness (DSH) skill bundle that adds the two things page-template packs do not give you:
 **judgeable design decisions** and a **real screenshot evidence loop**.
 
-MIT · v0.3.2 · DSH profile plugin (5 skills + 3 zero-model slash commands).
+MIT · v0.3.3 · DSH profile plugin (5 skills + 3 zero-model slash commands).
 
 ## What it installs
 

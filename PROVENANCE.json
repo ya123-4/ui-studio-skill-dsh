@@ -1,7 +1,7 @@
 {
   "$comment": "ui-studio-skill-dsh 上架文件的来源与许可证台账（`tests/` 与 `docs/` 是仓库内开发/契约文件，不随包发布，故不在此登记）。method: verbatim=原样复制（仅加来源注释头）/ adapted=提炼改写 / original=本团队原创。任何新增上架文件都必须在这里补一行。`package.json` 由 npm 强制打包，`tests/smoke.mjs` 的 isShipped() 不把它计入「上架文件」，但这里仍登记，因此条目数比 smoke 报的上架文件数多 1。",
   "package": "ui-studio-skill-dsh",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "license": "MIT",
   "methods": {
     "verbatim": "原样复制，未改逻辑（只加来源注释头）",

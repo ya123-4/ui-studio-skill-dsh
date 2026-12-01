@@ -1,6 +1,6 @@
 {
   "name": "ui-studio-skill-dsh",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "DSH skill bundle for interface work: a design flow, a read-only evidence-backed review, measurable craft rules, Chinese UI copy, Android/Compose judgement, plus three zero-model slash commands (/ui-shot, /ui-craft, /ui-native).",
   "type": "module",
   "license": "MIT",
@@ -10,7 +10,7 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "lib/index.js",
+    "lib",
     "cordis.patch.yml",
     "skills/ui-design",
     "skills/ui-review",

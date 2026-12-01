@@ -1,11 +1,13 @@
 # 本仓自己的工程审计规则面（bin/audit.mjs 会自动读取仓库根的 .auditrules.yml）。
 #
-# 这份文件存在的唯一理由：把 tests/ 从审计面里排除掉。
-#   tests/ 下的 fixture 故意写着「像坏代码」的样本（eval(、exec('ls ' + dir)、
+# 这份文件存在的第一个理由：把 tests/ 里的 **fixture 源文件** 从审计面里排除掉。
+#   tests/audit-rules.mjs 故意写着「像坏代码」的样本（eval(、exec('ls ' + dir)、
 #   PEM 私钥块、NODE_TLS_REJECT_UNAUTHORIZED = '0'、npm/yarn 令牌 …）——它们是验证
-#   规则会不会报的输入，不是产品缺陷。不排除就会自指误报：2026-11-29 实测
-#   tests/audit-rules.mjs 一个文件贡献 6 条 high（lines 6/59/62/82/110/113），
-#   把本仓从 c0/h0 变成 h6。
+#   规则会不会报的输入，不是产品缺陷。不排除就会自指误报：2026-12-01 审计面
+#   实验报告实测这一个文件贡献 6 条 high（lines 6/59/62/82/110/113），把本仓从
+#   c0/h0 变成 h6。
+#   2026-12-01 起排除面从整个 tests/ 收紧到这一个文件：测试代码本身（smoke.mjs
+#   等 1108 行守门逻辑）必须进静态审计，见下面 ignore 段的说明。
 #
 # 为什么这里把 rules 整段抄了一遍，而不是只写一个 ignore：
 #   lib/engine/rules.mjs 的 loadRuleset 要求 document.rules 必须是数组（缺省直接
@@ -15,21 +17,46 @@
 #   所以：ignore 走「DEFAULT_IGNORE + 本文件条目」合并语义（rules.mjs:298），
 #   rules 只能逐条盖章。
 #
-# 维护约定：
-#   * 下面 rules: 之后的内容是 <audit 包>/rules/default.yml 的逐字节副本
-#     （2026-11-29 抄自该文件第 31 行起，含全部行内注释）。上游规则改版后需要
-#     重新同步这一整段；同步方式：整段替换，不要逐条手改。
+# 维护约定（2026-12-01 起是「上游基线 + 受控本地增量」，不再是整段逐字节副本）：
+#   * 上游基线：rules: 段里凡是不带本地标记的规则，都必须是 <audit 包>/rules/default.yml
+#     里同名规则块的逐字节副本（含该规则内部的全部行内注释）。上游改版时按**单条规则**
+#     整块替换，不要逐条手改字段。tests/auditrules-sync.mjs 逐条比字段 + 比字节块。
+#   * 项目本地新增：本仓自己补的规则必须紧贴上方写一行 `# @project-local` 标记注释
+#     （见下面的 aws-access-key-id）；同步测试据此把它和「上游已删除、本仓仍在执行
+#     旧判据」区分开，并逐字段校验它的完整性。没有标记的「本仓多出来的规则」会报红。
+#   * 允许的本地改写只有一处，且必须在 tests/auditrules-sync.mjs 的 LOCAL_OVERRIDES
+#     里显式声明：over-long-line 的 include 追加了 **/*.md 与 **/*.json（原文只覆盖
+#     js/cjs/mjs/ts/tsx/jsx/cs，导致 .md/.json 里的超长行结构性不可见）。声明口子
+#     只允许「给列表字段追加条目」，不允许删条目、改 severity/pattern。
 #   * 要降噪请用 ignore 排除文件面，不要在这里删规则或降 severity——删规则等于
 #     让某类缺陷从此无人检查，而报告上只会显示「更干净」。
 #   * 不要在本文件里排除 skills/、lib/、docs/：那些是产品面，必须照旧审计。
 version: 1
 
 ignore:
-  # 测试 fixture 故意含危险模式（见文件头），不是产品缺陷。
-  # 不带斜杠 = 对任意层级的同名目录做逐段匹配（rules.mjs:228 的 globMatch 语义，
-  # 与 DEFAULT_IGNORE 里 node_modules 同一写法），由 walker 在遍历时整棵剪掉
-  # （lib/engine/walk.mjs:157），子文件连读都不读。等价于 tests/**。
-  - tests
+  # 只排除「测试所依赖的 fixture 源」，不排除测试代码本身（2026-12-01 收紧）。
+  # 旧写法是整目录 `- tests`（不带斜杠 = 逐段匹配，walker 遍历时整棵剪掉，
+  # walk.mjs:157），代价是 tests/ 下 1108 行的 smoke.mjs 等测试代码零静态审计——
+  # 「排除测试」把守门代码也一起关掉了。
+  # 现在按文件排除；带斜杠的条目按**整条相对路径**匹配（rules.mjs:228-233 的
+  # globMatch：含 `/` 时走 patternToRegExp 全路径锚定，不含 `/` 才逐段匹配），
+  # 所以这一条只剪掉 tests/audit-rules.mjs 一个文件，tests/ 里其余文件照常入审。
+  # 为什么只排这一个：它是审计规则的**负例样本库**，内容故意写成「坏代码」。
+  # 依据 2026-12-01 审计面实验报告（audit-scope-report.md 的 E1/E2 组）：
+  # 放开 tests/ 会新增 14 条，其中 6 条 high 全部出自本文件——
+  #   :6   注释里逐字引用被测 pattern 原文（exec('字面量' + ...)）
+  #   :43  探针 TODO
+  #   :59/:62  no-eval 负例（eval( 字面量）
+  #   :82  TLS 负例（NODE_TLS_REJECT_UNAUTHORIZED = '0'）
+  #   :110/:113  PEM 私钥块负例（密钥体写着 fakefakefake）
+  # 报出来的正是喂给规则的样本，不是产品缺陷。
+  # 本次改动后在本仓实测（--depth deep --no-deps，2026-12-01）：184→191，**high 0**，
+  # 新增 7 条全在 tests/ 且全是 medium/low：over-long-file ×4（smoke.mjs 1108 行 /
+  # auditrules-sync.mjs 1007 / shoot-branches.mjs 664 / host-load.mjs 649）、
+  # over-long-line ×2（smoke.mjs:746、:896）、deep-nesting ×1
+  # （auditrules-sync.mjs:871——该文件本次被改写到 1007 行后新出的，报告里的 +6 那次还没有）。
+  # 不要再往这里加别的测试文件：它们是要被审的代码，不是样本。
+  - tests/audit-rules.mjs
   # 规则配置文件也是配置，不是产品代码：它必然逐字引用各条规则的正则与文档里的
   # PEM 标记原文（default.yml 的注释里就写着 PGP 私钥块那一行），抄过来会被
   # private-key-block 与 leftover-todo 自指命中（实测 2 high + 2 low）。审计配置
@@ -79,6 +106,57 @@ rules:
       - "**/*.env"
       - "**/*.sh"
       - "**/*.ps1"
+
+  # ── 项目本地新增（上游 default.yml 没有这条）────────────────────────────
+  # @project-local 这一条是本仓自己补的判据，不是 default.yml 的副本。
+  #
+  # 补的缺口（2026-12-01 用 audit CLI 注入实测）：secret-assignment 要求标识符
+  # **以** secret/password/token/api[_-]?key/access[_-]?key 结尾、且值必须带引号，
+  # 于是下面两种最常见的 AWS 凭据形态一条都不报：
+  #     aws_access_key_id = "AKIA…"          （标识符以 _id 结尾，不以 access_key 结尾）
+  #     AWS_ACCESS_KEY_ID=AKIA…              （值不带引号）
+  # 做法是独立加一条按**值**匹配的规则，而不是放宽 secret-assignment 的标识符/引号
+  # 约束——放宽会连带把 `secret: true` 的脱敏面收窄，并让该条的负例回归失去意义。
+  #
+  # severity high：一把提交进库的云 access key id 就是一个账号入口，与 npm 令牌同级。
+  # 不用 `flags: i`：AKIA/ASIA 前缀本身就是大写，加了 i 会把 `asia` + 16 位字母数字
+  # 这种普通串也算命中（假阳），而全小写的 key id 不存在。
+  # include 覆盖文本面：凭据最爱出现在 .md/.txt/.env/.json/.yml 里（贴一贴就进库），
+  # 只扫代码扩展名会重演「结构性不可见」——这与 over-long-line 那次是同一种疏漏。
+  - id: aws-access-key-id
+    dimension: security
+    severity: high
+    message: 版本库中出现 AWS access key id（AKIA/ASIA 前缀），等于泄露云账号凭据
+    kind: pattern
+    pattern: "(?:AKIA|ASIA)[0-9A-Z]{16}"
+    include:
+      - "**/*.md"
+      - "**/*.txt"
+      - "**/*.json"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.env"
+      - "**/*.js"
+      - "**/*.cjs"
+      - "**/*.mjs"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.jsx"
+      - "**/*.sh"
+      - "**/*.ps1"
+      - "**/*.py"
+      - "**/*.go"
+      - "**/*.java"
+      - "**/*.rb"
+      - "**/*.php"
+      - "**/*.cs"
+      - "**/*.xml"
+      - "**/*.html"
+      - "**/*.toml"
+      - "**/*.ini"
+      - "**/*.conf"
+      - "**/*.properties"
+      - "**/*.sql"
 
   - id: no-eval
     dimension: security
@@ -245,6 +323,10 @@ rules:
     metric: line-length
     # 160 rather than the usual 120: generated code and long test tables are
     # noisy at 120, and this rule is about readability, not gate keeping.
+    # 2026-12-01 本地追加（已在 tests/auditrules-sync.mjs 的 LOCAL_OVERRIDES 声明）：
+    # 原文只覆盖 js/cjs/mjs/ts/tsx/jsx/cs，.md 与 .json 里的超长行因此结构性不可见
+    # （真树里 .md 有 76 行 >160 字符，一条都没报）。追加 **/*.md、**/*.json，原有项
+    # 一字未动——这是允许的唯一本地改写形态：只追加 include 条目。
     threshold: 160
     include:
       - "**/*.js"
@@ -254,6 +336,8 @@ rules:
       - "**/*.tsx"
       - "**/*.jsx"
       - "**/*.cs"
+      - "**/*.md"
+      - "**/*.json"
 
   - id: over-long-file
     dimension: quality
