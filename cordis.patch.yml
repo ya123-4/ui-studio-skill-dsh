@@ -1,0 +1,39 @@
+# ui-studio-skill-dsh bundle for DeepSeek Harness.
+#
+# One install wires two things:
+#   1. the five `ui-*` agent skills (ui-design / ui-review / ui-craft / ui-copy / ui-native)
+#      from this package's own `skills/` directory; and
+#   2. this package's own Host half, which registers the three zero-model slash
+#      commands `/ui-shot`, `/ui-craft` and `/ui-native`.
+#
+# Both entries resolve their files from the installed package identity anchored
+# at the profile Loader `baseUrl` — never by concatenating a path onto baseUrl,
+# and never from `process.cwd()`. That is the same expression the other skill
+# bundles use, so the resolved directory is the one `npm pack`/pnpm installed.
+#
+# The two row ids are distinct (`ui-studio-skill-filesystem` /
+# `ui-studio-commands`): a skill provider and a command row live in different
+# registries, but both are loader entries in the same tree, so they share one
+# id namespace.
+#
+# Config:
+#   baseUrl     — empty = use the Loader anchor. Set it only when a test harness
+#                 must pin the resolution to a specific profile directory.
+#                 Host-side, `lib/index.js` tries this module's own directory
+#                 (import.meta.url) FIRST and falls back through the Loader
+#                 anchor, so the commands keep working even when a host context
+#                 exposes no baseUrl field at all.
+#   scriptsPath — empty = resolve `skills/ui-design/scripts/shoot.mjs` from the
+#                 package identity. Point it at a shoot.mjs kept elsewhere.
+- insert:
+    - id: ui-studio-skill-filesystem
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: ui-studio-plugin
+        includeDefaultRoots: false
+        bundledSkillDir: !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('ui-studio-skill-dsh/package.json')), 'skills')
+    - id: ui-studio-commands
+      name: ui-studio-skill-dsh
+      config:
+        baseUrl: ''
+        scriptsPath: ''

@@ -1,0 +1,279 @@
+# 本仓自己的工程审计规则面（bin/audit.mjs 会自动读取仓库根的 .auditrules.yml）。
+#
+# 这份文件存在的唯一理由：把 tests/ 从审计面里排除掉。
+#   tests/ 下的 fixture 故意写着「像坏代码」的样本（eval(、exec('ls ' + dir)、
+#   PEM 私钥块、NODE_TLS_REJECT_UNAUTHORIZED = '0'、npm/yarn 令牌 …）——它们是验证
+#   规则会不会报的输入，不是产品缺陷。不排除就会自指误报：2026-11-29 实测
+#   tests/audit-rules.mjs 一个文件贡献 6 条 high（lines 6/59/62/82/110/113），
+#   把本仓从 c0/h0 变成 h6。
+#
+# 为什么这里把 rules 整段抄了一遍，而不是只写一个 ignore：
+#   lib/engine/rules.mjs 的 loadRuleset 要求 document.rules 必须是数组（缺省直接
+#   抛 RulesetError: ruleset field "rules" must be an array），且项目规则面是
+#   **整份替换**内置规则，不是叠加。只写 ignore、rules 留空会让审计彻底哑掉
+#   （0 findings）——那比误报更糟，等于把「没扫到」伪装成「没有问题」。
+#   所以：ignore 走「DEFAULT_IGNORE + 本文件条目」合并语义（rules.mjs:298），
+#   rules 只能逐条盖章。
+#
+# 维护约定：
+#   * 下面 rules: 之后的内容是 <audit 包>/rules/default.yml 的逐字节副本
+#     （2026-11-29 抄自该文件第 31 行起，含全部行内注释）。上游规则改版后需要
+#     重新同步这一整段；同步方式：整段替换，不要逐条手改。
+#   * 要降噪请用 ignore 排除文件面，不要在这里删规则或降 severity——删规则等于
+#     让某类缺陷从此无人检查，而报告上只会显示「更干净」。
+#   * 不要在本文件里排除 skills/、lib/、docs/：那些是产品面，必须照旧审计。
+version: 1
+
+ignore:
+  # 测试 fixture 故意含危险模式（见文件头），不是产品缺陷。
+  # 不带斜杠 = 对任意层级的同名目录做逐段匹配（rules.mjs:228 的 globMatch 语义，
+  # 与 DEFAULT_IGNORE 里 node_modules 同一写法），由 walker 在遍历时整棵剪掉
+  # （lib/engine/walk.mjs:157），子文件连读都不读。等价于 tests/**。
+  - tests
+  # 规则配置文件也是配置，不是产品代码：它必然逐字引用各条规则的正则与文档里的
+  # PEM 标记原文（default.yml 的注释里就写着 PGP 私钥块那一行），抄过来会被
+  # private-key-block 与 leftover-todo 自指命中（实测 2 high + 2 low）。审计配置
+  # 不审自己——与被排除的 tests/ 是同一类噪音，理由同一句话：引文不是缺陷。
+  - .auditrules.yml
+  # 以下沿用 rules/default.yml 自带的 ignore 段：项目规则面替换内置规则时，
+  # 内置 ignore 里的这些条目也会一起丢失，所以必须在这里重新盖章。
+  - .next
+  - .nuxt
+  - .output
+  - .turbo
+  - .venv
+  - __pycache__
+  - target
+  - tmp
+
+rules:
+  - id: secret-assignment
+    dimension: security
+    severity: high
+    message: 疑似硬编码的密钥/口令/令牌，请移到环境变量或密钥管理
+    kind: pattern
+    # Deliberately narrower than the fixture rule: an identifier that *ends* in
+    # key/secret/password/token, then `=` or `:`, then a quoted literal of 8+
+    # characters. `secret: true` keeps the literal out of every report.
+    pattern: "(?:[A-Za-z0-9_]*(?:secret|password|passwd|token|api[_-]?key|access[_-]?key))['\"]?\\s*[:=]\\s*['\"][^'\"\\n]{8,}['\"]"
+    flags: i
+    secret: true
+    # Code and config only. A markdown page that *documents* the pattern, or a
+    # YAML file that *defines* it, is not a leaked credential — scanning those
+    # made every repo containing security docs report itself (2026-10-23: 3 of
+    # this package's own 33 highs were its own rules/README text).
+    include:
+      - "**/*.js"
+      - "**/*.cjs"
+      - "**/*.mjs"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.jsx"
+      - "**/*.cs"
+      - "**/*.py"
+      - "**/*.go"
+      - "**/*.java"
+      - "**/*.rb"
+      - "**/*.php"
+      - "**/*.json"
+      - "**/*.env"
+      - "**/*.sh"
+      - "**/*.ps1"
+
+  - id: no-eval
+    dimension: security
+    severity: high
+    message: 使用 eval() 执行动态代码，存在注入风险
+    kind: pattern
+    pattern: "\\beval\\s*\\("
+    # Same reason as secret-assignment: `eval(` inside a .md or .yml is a quoted
+    # example, never an executed call.
+    include:
+      - "**/*.js"
+      - "**/*.cjs"
+      - "**/*.mjs"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.jsx"
+      - "**/*.cs"
+      - "**/*.py"
+      - "**/*.go"
+      - "**/*.java"
+      - "**/*.rb"
+      - "**/*.php"
+
+  - id: child-process-string-command
+    dimension: security
+    severity: high
+    message: child_process 以字符串拼接命令执行，存在命令注入风险
+    kind: pattern
+    # `exec('...' + x)` / `execSync(`...${x}`)` — a literal command is the
+    # dangerous shape; the arg-array forms (`execFile`, `spawn`) are not flagged.
+    pattern: "\\b(?:exec|execSync)\\s*\\(\\s*[`'\"][^`'\"\\n]*[`'\"]\\s*\\+"
+    include:
+      - "**/*.js"
+      - "**/*.cjs"
+      - "**/*.mjs"
+      - "**/*.ts"
+
+  # ── 2026-11-04 新增：仓库内凭据四类 ────────────────────────────────────
+  # 补的是「密钥已经进了版本库」这个缺口。secret-assignment 只认
+  # `name = 'literal'` 的赋值形态，对下面这些形态全都不报，而它们恰恰是最常见
+  # 的真泄漏形态。
+  #
+  # 都是 high：一份提交进库的 registry token 或私钥，就是一次凭据泄露。这与文件
+  # 头「首日不该红」的设计取向有冲突，是有意为之——首日红的理由必须是「这里真
+  # 有一把钥匙」，而不是风格分歧。
+  #
+  # 两轮独立审计后修正（共五处假阴/假阳，每处都有探针复现；2026-11-04）：
+  #   * npmrc：`${NPM_TOKEN}` 这种安全写法曾被判 high（`\S{8,}` 吃掉插值串）——
+  #     现改为「值必须匹配令牌字符集」，插值/模板自动放行；
+  #   * yarn：`.yarnrc.yml` 的 yarn berry 键是 `npmAuthToken:`（冒号、无下划线
+  #     前缀），塞进 npmrc 规则只是假覆盖，故拆成独立规则 `yarnrc-auth-token`；
+  #   * private-key：扩展名白名单漏掉 `id_rsa`（无扩展名）与
+  #     `ENCRYPTED PRIVATE KEY`（`openssl -aes256` 产物）；`.p12/.pfx` 是二进制，
+  #     被 walker 按 NUL 嗅探跳过，列进白名单只是「已覆盖」的错觉；
+  #   * private-key：`-----BEGIN PGP PRIVATE KEY BLOCK-----` 的 `BLOCK` 后缀漏；
+  #   * tls：`NODE_TLS_REJECT_UNAUTHORIZED: "0"`（compose/k8s 用冒号）、
+  #     `strict-ssl = FALSE`（大小写）、以及 `process.env['NODE_TLS_...']` 的
+  #     括号取值写法都曾漏报。
+  # 已知边界（不打算再用正则补）：行中注释（`foo # strict-ssl = false`）不豁免；
+  # 文档/字符串里描述这些反模式会被报；`npm config set strict-ssl false`
+  # （空格分隔、无 `=`）、`http.sslVerify=false`、`curl -k` 不在覆盖面内。
+  # 注释行误报属引擎层问题（scan 没有注释剥离），不在规则里逐个打补丁。
+
+  - id: npmrc-auth-token
+    dimension: security
+    severity: high
+    message: 仓库内 .npmrc 携带 registry 凭据，等于把令牌提交进版本库
+    kind: pattern
+    # 引擎逐行匹配（每行一次 exec），所以这里的 `^` 就是行首。
+    #   (?!\s*(?:#|;))                跳过注释行
+    #   \b(?:_authToken|_auth|_password)  npm 的三种凭据键（`_auth` 是旧式基本认证）
+    #   值必须是「像令牌的字符集」才算泄漏。这一条同时解决插值/模板误报：
+    #   `${NPM_TOKEN}` 以 `$` 开头、`<PLACEHOLDER>` 以 `<` 开头，都不在字符集里。
+    #   不要用可选引号 + 负向断言写，可选组会被回溯成"不吃引号"从而绕过断言。
+    # 匹配跨度故意包含整行，使 `secret: true` 把值和 registry 地址一起脱敏；定位靠
+    # finding 的 file/line 字段，不靠 evidence。尾部 `['\"]?` 吃掉收尾引号，否则
+    # 脱敏后会在证据里残留一个 `"`，看起来像有东西没盖住。
+    pattern: "^(?!\\s*(?:#|;))[^\\n]*?\\b(?:_authToken|_auth|_password)\\s*=\\s*['\"]?[A-Za-z0-9+/=_.@:!%#~-]{8,}['\"]?"
+    secret: true
+    include:
+      - ".npmrc"
+      - "**/.npmrc"
+
+  - id: yarnrc-auth-token
+    dimension: security
+    severity: high
+    message: 仓库内 .yarnrc.yml 携带 npmAuthToken，等于把令牌提交进版本库
+    kind: pattern
+    # yarn berry 与 npm 是两套语法，键名不同、分隔符也不同（`:` 而非 `=`）。
+    # 值通常是带引号的字面量，所以引号可选；字符集排除 `$` 与 `<`，插值/模板自动放行。
+    pattern: "^(?!\\s*#)[^\\n]*?\\bnpmAuthToken\\s*:\\s*['\"]?[A-Za-z0-9+/=_.@:!%#~-]{8,}['\"]?"
+    secret: true
+    include:
+      - ".yarnrc.yml"
+      - "**/.yarnrc.yml"
+
+  - id: private-key-block
+    dimension: security
+    severity: high
+    message: 版本库中出现 PEM 私钥块
+    kind: pattern
+    # `(?:[A-Z0-9]+ )*` 覆盖 RSA / EC / DSA / OPENSSH / PGP / ENCRYPTED 以及任何
+    # 第三方前缀；末尾 `(?: [A-Z]+)*` 吃掉 PGP 的 `BLOCK` 后缀——不加就会漏掉
+    # `-----BEGIN PGP PRIVATE KEY BLOCK-----`（2026-11-04 由测试用例发现）。
+    pattern: "-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: [A-Z]+)*-----"
+    secret: true
+    # 不用扩展名白名单：白名单必漏 `id_rsa`（无扩展名）、`.p8`、`.tfstate`、以及
+    # 被人粘进 `.txt` 的内容。PEM armor 整行足够特异，误报风险集中在文档，所以改为
+    # 「全扫 + 排除文档」。负对照已实测：README 里贴着同样的标记不报。
+    exclude:
+      - "**/*.md"
+      - "**/*.markdown"
+      - "**/*.rst"
+      - "docs/**"
+
+  - id: tls-verification-disabled
+    dimension: security
+    severity: high
+    message: 关闭了 TLS 证书校验，中间人可劫持流量
+    kind: pattern
+    # [:≈=] 覆盖两种赋值：shell/env 用 `=`，compose/k8s 的 environment 映射用 `:`。
+    # `flags: i` —— `FALSE` / `False` 同样是关闭。
+    # 行首负向断言跳过注释行；后面的 `.*` 容许变量名出现在行中间（例如
+    # `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'`），直接拿变量名开头就会漏。
+    pattern: "^(?!\\s*(?:\\/\\/|#|;|\\*)).*(?:NODE_TLS_REJECT_UNAUTHORIZED['\"]?\\s*\\]?\\s*[:=]\\s*['\\\"]?0|strict-ssl\\s*=\\s*['\\\"]?false|rejectUnauthorized\\s*:\\s*false)"
+    flags: i
+    include:
+      - "**/*.js"
+      - "**/*.cjs"
+      - "**/*.mjs"
+      - "**/*.ts"
+      - "**/*.ps1"
+      - "**/*.sh"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.env"
+      - ".npmrc"
+      - "**/.npmrc"
+
+  - id: leftover-debugger
+    dimension: quality
+    severity: medium
+    message: 提交了 debugger 语句，会中断自动化执行
+    kind: pattern
+    pattern: "^\\s*debugger\\s*;?\\s*$"
+    include:
+      - "**/*.js"
+      - "**/*.cjs"
+      - "**/*.mjs"
+      - "**/*.ts"
+
+  - id: leftover-todo
+    dimension: quality
+    severity: low
+    message: 遗留 TODO/FIXME 标记，建议登记为 issue 或补齐实现
+    kind: pattern
+    pattern: "\\b(?:TODO|FIXME)\\b"
+
+  - id: over-long-line
+    dimension: quality
+    severity: low
+    message: 单行过长，可读性下降
+    kind: metric
+    metric: line-length
+    # 160 rather than the usual 120: generated code and long test tables are
+    # noisy at 120, and this rule is about readability, not gate keeping.
+    threshold: 160
+    include:
+      - "**/*.js"
+      - "**/*.cjs"
+      - "**/*.mjs"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.jsx"
+      - "**/*.cs"
+
+  - id: over-long-file
+    dimension: quality
+    severity: medium
+    message: 单文件行数过多，建议按职责拆分
+    kind: metric
+    metric: file-lines
+    threshold: 600
+
+  - id: deep-nesting
+    dimension: quality
+    severity: low
+    message: 嵌套层级过深，建议提前 return 或抽取函数
+    kind: metric
+    metric: nesting-depth
+    threshold: 5
+    include:
+      - "**/*.js"
+      - "**/*.cjs"
+      - "**/*.mjs"
+      - "**/*.ts"
+      - "**/*.cs"
+

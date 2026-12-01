@@ -1,0 +1,24 @@
+# 运行时产物：截图、report.json、评审报告默认落在这里（见 references/evidence.md）
+.ui-studio/
+# shoot.mjs 的默认输出目录（--out 未指定时），同样是运行时产物
+shots/
+
+# 包管理 / 安装产物（与 tests/smoke.mjs 的 NOT_SHIPPED_SUFFIXES 同一口径：
+# 打包产物不会被自己打进自己，files 也列不了它们）
+node_modules/
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+*.tgz
+*.tar.gz
+*.zip
+
+# 临时文件与系统垃圾
+tmp/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+*.bak-*
+*~
