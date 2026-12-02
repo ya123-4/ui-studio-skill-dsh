@@ -26,7 +26,9 @@
 //      防止「规则之间的说明文字漂移」从字节层溜走。
 //
 // 允许的本地改写只有 LOCAL_OVERRIDES 里显式声明的那几处，且形态受限：只允许给
-// 列表字段**追加**条目（不许删条目、不许改 severity/pattern/flags/name）。
+// 列表字段**追加**条目（include 扩面 / exclude 摘单条规则），不许删条目、不许改
+// severity/pattern/flags/name；上游没有该字段时，本仓新增的 `exclude:` 键行也算
+// 声明过的改写（frozen 断言：多写没声明的条目、声明了却没写，都报红）。
 //
 // 跳过策略（与 tests/audit-rules.mjs 同策略）：审计包不在本机时 skip、exit 0。
 // 本仓不因为外部包被移走就变红；parser 依赖的只是默认路径存在与否，不联网、
@@ -83,9 +85,27 @@ const LOCAL_ADDITION_MARKER = '@project-local'
  * 唯一允许的「本地改写上游规则」口子：只允许给列表字段**追加**条目。
  * 声明在这里 = 同步测试认可这种差异；没声明的任何字节变化照样报红。
  * 追加条目还必须真的出现在规则里（声明了却没写 = 报红，声明过期不能静默）。
+ *
+ * 两类用法（2026-12-02）：
+ *   * include 追加：扩大覆盖面（over-long-line 加 .md/.json）。上游本来就有 include
+ *     键，去掉追加的条目行后自然回到上游形态。
+ *   * exclude 追加：把 vendored verbatim 文件从**单条**规则里摘出去，而不是整文件
+ *     豁免（三条尺寸类规则各摘 skills/ui-design/scripts/shoot.mjs）。上游这三条都
+ *     没有 exclude 键，所以字节比对除了去掉追加的条目行，还要去掉本仓新增的
+ *     `exclude:` 键行本身（见 removeDeclaredFieldHeader）；上游本来有该字段时键行
+ *     保留。护栏不变：删条目、删字段、改 severity/pattern、多写没声明的条目，全红。
  */
+const VENDORED_SHOOT = 'skills/ui-design/scripts/shoot.mjs'
 const LOCAL_OVERRIDES = new Map([
-  ['over-long-line', { include: { additions: ['**/*.md', '**/*.json'] } }],
+  [
+    'over-long-line',
+    {
+      include: { additions: ['**/*.md', '**/*.json'] },
+      exclude: { additions: [VENDORED_SHOOT] },
+    },
+  ],
+  ['over-long-file', { exclude: { additions: [VENDORED_SHOOT] } }],
+  ['deep-nesting', { exclude: { additions: [VENDORED_SHOOT] } }],
 ])
 
 // ---------------------------------------------------------------------------
@@ -729,6 +749,29 @@ function removeDeclaredEntries(text, additions) {
   return { text: kept.join('\n'), missing: additions.filter((entry) => !seen.has(entry)) }
 }
 
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** 规则块里有没有某个字段（`field:` 起的行，块序列与行内值都算）。 */
+function hasField(text, field) {
+  return new RegExp(`^[ \\t]*${escapeRegExp(field)}:`, 'm').test(text)
+}
+
+/**
+ * 去掉一个「只有键、值在下方列表块」的字段行（`exclude:` / `include:`）。
+ * 只在按 override 去掉追加条目之后、且**上游没有该字段**时调用：本仓新增的键行
+ * 本身也是声明过的改写的一部分，不是「多了个字段」。（上游有该字段时键行必须
+ * 保留，删掉它是真漂移。）
+ */
+function removeDeclaredFieldHeader(text, field) {
+  const pattern = new RegExp(`^[ \\t]*${escapeRegExp(field)}:[ \\t]*$`)
+  return text
+    .split('\n')
+    .filter((line) => !pattern.test(line))
+    .join('\n')
+}
+
 /** 骨架行：既不属于规则块也不属于标记块的行（末尾空行去掉）。 */
 function skeletonLines(analysis) {
   const skip = new Set()
@@ -862,6 +905,7 @@ function main(argv) {
         if (override) {
           // 声明过的本地改写：忽略注释/空行，只允许出现声明追加的列表条目。
           let stripped = stripCommentsAndBlanks(localText)
+          const expected = stripCommentsAndBlanks(upstreamText)
           const declared = Object.entries(override).filter(([, policy]) =>
             Array.isArray(policy.additions),
           )
@@ -873,8 +917,11 @@ function main(argv) {
               )
             }
             stripped = removed.text
+            // 上游没有这个字段时（本次三条尺寸规则的 exclude 都是这种），本仓新增的
+            // `exclude:` 键行也属于声明过的改写，比对时一并去掉；上游有该字段（如
+            // over-long-line 的 include）时键行必须保留，否则说明本地删了字段。
+            if (!hasField(expected, field)) stripped = removeDeclaredFieldHeader(stripped, field)
           }
-          const expected = stripCommentsAndBlanks(upstreamText)
           if (stripped.trimEnd() !== expected.trimEnd()) {
             problems.push(
               `规则块正文与上游不一致（已忽略注释/空行，并去掉声明追加的 ${declared.map(([field]) => field).join('/')} 条目）` +

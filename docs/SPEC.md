@@ -265,6 +265,17 @@ topic 只接受白名单：`m3-visual android-density components-craft compose-p
 9. 根文档的引用边（G2）：四个根文档 README.md、README.zh.md、THIRD_PARTY_NOTICES.md、docs/SPEC.md（显式清单，不 glob docs/）。边分四类：A 路径型 / B 名称型 / C 模式型 / N 非仓库引用；路径基准按序探测：`fileDir` → `repoRoot` → 补 `skills/` 前缀 → 被描述 skill 的标题主语 → 全 skill 唯一命中；大小写逐段精确比对；A/B 类 `miss` = FAIL，C/N 只 skip；补前缀与裸名多义只 WARN。
 10. 宿主调用契约：smoke 以子进程方式跑 tests/host-load.mjs（UTF-8 解码，超时 30 秒），覆盖 import 契约（入口可加载、name / inject / apply 导出面）、假 ctx 下 apply() 注册 3 个命令（ui-shot / ui-craft / ui-native）、坏配置回退（~standard 校验把非法配置收成默认值，绝不抛到注册表）、以及 cordis.patch.yml 的结构与插入项。这一项不复制断言（tests/host-load.mjs 是单一事实源，可单独跑）；子进程末行不是 PASS 且 FAIL 0，或退出码非 0，即整项 FAIL，并把其 stdout / stderr 末尾若干行写进 detail，以便直接看出哪条断言挂了。
 
+注（审计面口径，不属于 smoke 断言，但收尾同样要跑）：vendored 文件的豁免只压**尺寸指标**，不整文件豁免。
+豁免写在 `.auditrules.yml` 的 `rules` 段：`over-long-file` / `over-long-line` / `deep-nesting` 三条规则各带一条
+`exclude: [skills/ui-design/scripts/shoot.mjs]`，其余规则（含全部安全规则）照旧逐行扫这份文件。
+**不要**把它写进 `ignore` 段——`ignore` 在审计引擎的 walker 层逐文件生效，一个条目就让该文件退出
+全部规则，连安全扫描一起关掉。2026-12-02 实测：整文件 ignore 时给该文件注入
+`const AWS_ACCESS_KEY_ID = "AKIA…"` 仍报 0 条 high；改成规则层 exclude 后同一条注入报
+`aws-access-key-id` / high。豁免只适用于「原样复制且 `PROVENANCE.json` 记为 `method: verbatim`」的文件
+（当前仅 `skills/ui-design/scripts/shoot.mjs`，上游 oil-oil/oil-ui v0.29.1，MIT）；任何规则字段的本地改写
+都要在 `tests/auditrules-sync.mjs` 的 `LOCAL_OVERRIDES` 登记，且只允许追加条目。
+自研代码（`lib/**`、`tests/**` 及 `skills/**` 其余文件）不适用，超阈值照旧靠拆分解决，不靠豁免。
+
 输出 `PASS n / FAIL n` 明细，任一 FAIL 退出码 1。
 **必须能用反例证明它真的会失败**（Lead 会人为造一个坏文件跑一次，期望非 0 退出）。
 

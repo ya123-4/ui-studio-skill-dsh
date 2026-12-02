@@ -1,137 +1,8 @@
 {
  "_meta": {
-  "purpose": "A3（把 README / README.zh.md / docs/SPEC.md / THIRD_PARTY_NOTICES.md 纳入 smoke 第 8 项引用边扫描）的逐条分类底表",
-  "repo": "D:/deepseek-workspace/04_项目工程/仓库/repos/ui-studio-skill-dsh",
-  "generatedAt": "2026-11-30T08:29:33+08:00",
-  "generator": "node tests/smoke.mjs --debug-edges-json（S6 在真仓库重生成）",
-  "snapshotOf": "0.3.2",
-  "snapshotAt": "2026-11-30",
-  "note": "静态快照，无测试读取；当前读数用 node tests/smoke.mjs --debug-edges 现算",
-  "extractionRule": "与 Lead 的 117/86 口径一致：markdown 链接 + 反引号里无空格且以 .md/.mjs/.js/.json/.yml/.yaml/.ps1/.txt 结尾的片段；跳过 http(s)/mailto/锚点",
-  "verdictMeaning": {
-   "ok": "按确定基准解析成功",
-   "miss": "按确定基准解析不到（应 FAIL）",
-   "skip": "模式型或非仓库引用，不参与解析"
-  },
-  "categoryMeaning": {
-   "A": "路径型：含 \"/\" 的相对路径，必须解析（基准按 fileDir → repoRoot → 被描述 skill 目录 有序探测，不跨 skill 兜底）",
-   "B": "名称型：不含 \"/\" 的裸文件名，按全仓基名索引判定，命中 ≥1 即通过（0 命中 = 拼错，FAIL）",
-   "C": "模式型：glob / brace / 占位符 / 省略号 / 扩展名类，不解析",
-   "N": "非仓库引用：上游「上游文件」列、shoot.mjs 运行时产物、外部链接，不计"
-  },
-  "totals": {
-   "edges": 117,
-   "byVerdict": {
-    "ok": 100,
-    "miss": 0,
-    "skip": 17
-   },
-   "byCategory": {
-    "A": 32,
-    "B": 68,
-    "C": 9,
-    "N": 8
-   },
-   "byKind": {
-    "dirdesc": 12,
-    "name": 56,
-    "nonedge": 8,
-    "path": 32,
-    "pattern": 9
-   }
-  },
-  "byBase": {
-   "basenameIndex": 56,
-   "none": 9,
-   "repoRoot": 32,
-   "runtime": 1,
-   "skill:ui-design": 10,
-   "skill:ui-review": 2,
-   "upstream": 7
-  },
-  "selfTest": {
-   "command": "node D:/deepseek-workspace/02_缓存与临时/ui-studio-a3-probe/selftest.mjs（在 fixture 副本上改，真仓库未动）",
-   "baseline": {
-    "edges": 117,
-    "byVerdict": {
-     "ok": 100,
-     "miss": 0,
-     "skip": 17
-    },
-    "byCategory": {
-     "A": 32,
-     "B": 68,
-     "C": 9,
-     "N": 8
-    },
-    "byKind": {
-     "dirdesc": 12,
-     "name": 56,
-     "nonedge": 8,
-     "path": 32,
-     "pattern": 9
-    }
-   },
-   "cases": [
-    {
-     "id": "P1",
-     "name": "glob 通配不参与解析",
-     "expectedReport": false,
-     "actual": "pattern/none/skip",
-     "pass": true
-    },
-    {
-     "id": "P2",
-     "name": "目录内描述（基准=ui-design）",
-     "expectedReport": false,
-     "actual": "dirdesc/skill:ui-design/ok",
-     "pass": true
-    },
-    {
-     "id": "P3",
-     "name": "brace 展开不参与解析",
-     "expectedReport": false,
-     "actual": "pattern/none/skip",
-     "pass": true
-    },
-    {
-     "id": "P4",
-     "name": "带空格的命令行片段不算边",
-     "expectedReport": false,
-     "actual": "not-extracted",
-     "pass": true
-    },
-    {
-     "id": "N1",
-     "name": "真断链（指向已删/不存在的文件）",
-     "expectedReport": true,
-     "actual": "miss=1 docs/SPEC.md:117:references/evidence-v2.md",
-     "pass": true
-    },
-    {
-     "id": "N2",
-     "name": "拼错裸文件名",
-     "expectedReport": true,
-     "actual": "miss=1 README.zh.md:143:desktp.md",
-     "pass": true
-    },
-    {
-     "id": "N3",
-     "name": "指向同名但不同 skill 目录的文件",
-     "expectedReport": true,
-     "actual": "miss=1 docs/SPEC.md:137:references/scoring.md",
-     "pass": true
-    },
-    {
-     "id": "N4",
-     "name": "大小写不符（Windows 能过 / Linux 会炸）",
-     "expectedReport": true,
-     "actual": "miss=1 README.md:102:third_party_notices.md",
-     "pass": true
-    }
-   ],
-   "result": "PASS 8/8"
-  }
+  "snapshotOf": "0.3.3",
+  "snapshotAt": "2026-12-02",
+  "note": "静态快照，无测试读取；当前读数用 node tests/smoke.mjs --debug-edges 现算"
  },
  "rows": [
   {
@@ -1567,6 +1438,52 @@
    "resolved": "package.json",
    "verdict": "ok",
    "matchCount": 1
+  },
+  {
+   "file": "docs/SPEC.md",
+   "line": 269,
+   "raw": ".auditrules.yml",
+   "via": "tick",
+   "kind": "name",
+   "category": "B",
+   "base": "basenameIndex",
+   "resolved": ".auditrules.yml",
+   "verdict": "ok",
+   "matchCount": 1
+  },
+  {
+   "file": "docs/SPEC.md",
+   "line": 274,
+   "raw": "PROVENANCE.json",
+   "via": "tick",
+   "kind": "name",
+   "category": "B",
+   "base": "basenameIndex",
+   "resolved": "PROVENANCE.json",
+   "verdict": "ok",
+   "matchCount": 1
+  },
+  {
+   "file": "docs/SPEC.md",
+   "line": 275,
+   "raw": "skills/ui-design/scripts/shoot.mjs",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "skills/ui-design/scripts/shoot.mjs",
+   "verdict": "ok"
+  },
+  {
+   "file": "docs/SPEC.md",
+   "line": 276,
+   "raw": "tests/auditrules-sync.mjs",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "tests/auditrules-sync.mjs",
+   "verdict": "ok"
   }
  ]
 }

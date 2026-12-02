@@ -24,10 +24,13 @@
 #   * 项目本地新增：本仓自己补的规则必须紧贴上方写一行 `# @project-local` 标记注释
 #     （见下面的 aws-access-key-id）；同步测试据此把它和「上游已删除、本仓仍在执行
 #     旧判据」区分开，并逐字段校验它的完整性。没有标记的「本仓多出来的规则」会报红。
-#   * 允许的本地改写只有一处，且必须在 tests/auditrules-sync.mjs 的 LOCAL_OVERRIDES
-#     里显式声明：over-long-line 的 include 追加了 **/*.md 与 **/*.json（原文只覆盖
-#     js/cjs/mjs/ts/tsx/jsx/cs，导致 .md/.json 里的超长行结构性不可见）。声明口子
-#     只允许「给列表字段追加条目」，不允许删条目、改 severity/pattern。
+#   * 允许的本地改写只有两类，且都必须在 tests/auditrules-sync.mjs 的 LOCAL_OVERRIDES
+#     里显式声明：①over-long-line 的 include 追加了 **/*.md 与 **/*.json（原文只覆盖
+#     js/cjs/mjs/ts/tsx/jsx/cs，导致 .md/.json 里的超长行结构性不可见）；②三条
+#     **尺寸类**规则（over-long-file / over-long-line / deep-nesting）的 exclude 各
+#     追加 vendored 的 skills/ui-design/scripts/shoot.mjs（原样第三方文件，尺寸改不
+#     动）。声明口子只允许「给列表字段追加条目」，不允许删条目、改 severity/pattern；
+#     声明了却没写进规则同样报红。
 #   * 要降噪请用 ignore 排除文件面，不要在这里删规则或降 severity——删规则等于
 #     让某类缺陷从此无人检查，而报告上只会显示「更干净」。
 #   * 不要在本文件里排除 skills/、lib/、docs/：那些是产品面，必须照旧审计。
@@ -62,6 +65,21 @@ ignore:
   # private-key-block 与 leftover-todo 自指命中（实测 2 high + 2 low）。审计配置
   # 不审自己——与被排除的 tests/ 是同一类噪音，理由同一句话：引文不是缺陷。
   - .auditrules.yml
+  # ── vendored 原样文件：不再用整文件豁免（2026-12-02 改）────────────────────
+  # skills/ui-design/scripts/shoot.mjs 是上游 oil-oil/oil-ui v0.29.1 的 scripts/shoot.mjs
+  # 原样副本（MIT，Copyright (c) 2026 oil-oil；PROVENANCE.json 记 method: "verbatim"，
+  # 文件头三行自述未改任何逻辑），2071 行、84 条 >160 字符的行、1 条 5 层嵌套——
+  # 这些都是原样带来的，改一行 provenance 就失真，确实「不可修」。
+  # 但**不要**再用 ignore 排除它：ignore 在 walker 层生效（walk.mjs:167 逐文件判定），
+  # 一个条目会让该文件退出**全部**规则，连安全扫描（secret-assignment /
+  # aws-access-key-id / tls-verification-disabled / no-eval …）也一起关掉——2026-12-02
+  # 实测那样做总读数 197 → 111（0-0-6-191 → 0-0-5-106），减少的 86 条里 84 条是尺寸
+  # 噪音，剩下 2 条说明「整文件豁免」根本分不清「尺寸不可修」和「安全面没扫」。
+  # 改为**规则层只屏蔽尺寸指标**：over-long-file / over-long-line / deep-nesting 三条
+  # 规则各写一条 exclude（见 rules 段），只有这三条不扫这份文件；其余规则照旧逐行扫
+  # 它，安全类 finding 不会被这条豁免吞掉。以后要豁免别的 verbatim 文件，同样按
+  # 「规则层 exclude + 在 tests/auditrules-sync.mjs 的 LOCAL_OVERRIDES 登记」办，
+  # 不许再往 ignore 里加整文件条目。
   # 以下沿用 rules/default.yml 自带的 ignore 段：项目规则面替换内置规则时，
   # 内置 ignore 里的这些条目也会一起丢失，所以必须在这里重新盖章。
   - .next
@@ -326,7 +344,7 @@ rules:
     # 2026-12-01 本地追加（已在 tests/auditrules-sync.mjs 的 LOCAL_OVERRIDES 声明）：
     # 原文只覆盖 js/cjs/mjs/ts/tsx/jsx/cs，.md 与 .json 里的超长行因此结构性不可见
     # （真树里 .md 有 76 行 >160 字符，一条都没报）。追加 **/*.md、**/*.json，原有项
-    # 一字未动——这是允许的唯一本地改写形态：只追加 include 条目。
+    # 一字未动——这是允许的本地改写形态之一：只追加 include 条目。
     threshold: 160
     include:
       - "**/*.js"
@@ -338,6 +356,11 @@ rules:
       - "**/*.cs"
       - "**/*.md"
       - "**/*.json"
+    # vendored 豁免（规则层，2026-12-02）：只把「尺寸」指标挡在门外，文件本身仍在
+    # 其余规则（含全部安全类）的扫描面内。verbatim 第三方文件，超长行不可修——
+    # 改一行 PROVENANCE 的 method: verbatim 就失真（道理见上文 ignore 段）。
+    exclude:
+      - skills/ui-design/scripts/shoot.mjs
 
   - id: over-long-file
     dimension: quality
@@ -346,6 +369,10 @@ rules:
     kind: metric
     metric: file-lines
     threshold: 600
+    # vendored 豁免（规则层，2026-12-02）：verbatim 第三方文件，2071 行不可拆——
+    # 拆成模块就把 verbatim 变成 adapted。只屏蔽本指标，安全规则照扫。
+    exclude:
+      - skills/ui-design/scripts/shoot.mjs
 
   - id: deep-nesting
     dimension: quality
@@ -360,4 +387,8 @@ rules:
       - "**/*.mjs"
       - "**/*.ts"
       - "**/*.cs"
+    # vendored 豁免（规则层，2026-12-02）：verbatim 第三方文件，嵌套结构不可修。
+    # 只屏蔽本指标，安全规则照扫。
+    exclude:
+      - skills/ui-design/scripts/shoot.mjs
 
