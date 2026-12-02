@@ -21,9 +21,12 @@
 #   * 上游基线：rules: 段里凡是不带本地标记的规则，都必须是 <audit 包>/rules/default.yml
 #     里同名规则块的逐字节副本（含该规则内部的全部行内注释）。上游改版时按**单条规则**
 #     整块替换，不要逐条手改字段。tests/auditrules-sync.mjs 逐条比字段 + 比字节块。
-#   * 项目本地新增：本仓自己补的规则必须紧贴上方写一行 `# @project-local` 标记注释
-#     （见下面的 aws-access-key-id）；同步测试据此把它和「上游已删除、本仓仍在执行
-#     旧判据」区分开，并逐字段校验它的完整性。没有标记的「本仓多出来的规则」会报红。
+#   * 项目本地新增：本仓自己补的规则必须紧贴上方写一行 `# @project-local` 标记注释；
+#     同步测试据此把它和「上游已删除、本仓仍在执行旧判据」区分开，并逐字段校验它的
+#     完整性。没有标记的「本仓多出来的规则」会报红。
+#     2026-12-02 起本仓**没有**本地新增规则：aws-access-key-id 已进上游
+#     rules/default.yml，本地那条连同 `# @project-local` 标记一并删除（留着会同时
+#     触发「上游已有的规则被标成本地新增」与「规则块与上游不一致」两条红）。
 #   * 允许的本地改写只有两类，且都必须在 tests/auditrules-sync.mjs 的 LOCAL_OVERRIDES
 #     里显式声明：①over-long-line 的 include 追加了 **/*.md 与 **/*.json（原文只覆盖
 #     js/cjs/mjs/ts/tsx/jsx/cs，导致 .md/.json 里的超长行结构性不可见）；②三条
@@ -125,28 +128,26 @@ rules:
       - "**/*.sh"
       - "**/*.ps1"
 
-  # ── 项目本地新增（上游 default.yml 没有这条）────────────────────────────
-  # @project-local 这一条是本仓自己补的判据，不是 default.yml 的副本。
+  # ── 2026-12-02 新增：AWS access key id ─────────────────────────────────
+  # 补 secret-assignment 的两种漏报形态（实测，2026-12-02）：
+  #   aws_access_key_id = "AKIA…"   标识符以 _id 结尾，不以 access_key 结尾；
+  #   AWS_ACCESS_KEY_ID=AKIA…       值不带引号。
+  # 做法是按**值**（AKIA/ASIA 前缀 + 16 位大写字母数字）独立加一条规则，
+  # **不放宽** secret-assignment 的标识符/引号约束——放宽会收窄它的脱敏面，
+  # 并让它现有的正负例回归失去意义。
   #
-  # 补的缺口（2026-12-01 用 audit CLI 注入实测）：secret-assignment 要求标识符
-  # **以** secret/password/token/api[_-]?key/access[_-]?key 结尾、且值必须带引号，
-  # 于是下面两种最常见的 AWS 凭据形态一条都不报：
-  #     aws_access_key_id = "AKIA…"          （标识符以 _id 结尾，不以 access_key 结尾）
-  #     AWS_ACCESS_KEY_ID=AKIA…              （值不带引号）
-  # 做法是独立加一条按**值**匹配的规则，而不是放宽 secret-assignment 的标识符/引号
-  # 约束——放宽会连带把 `secret: true` 的脱敏面收窄，并让该条的负例回归失去意义。
-  #
-  # severity high：一把提交进库的云 access key id 就是一个账号入口，与 npm 令牌同级。
-  # 不用 `flags: i`：AKIA/ASIA 前缀本身就是大写，加了 i 会把 `asia` + 16 位字母数字
-  # 这种普通串也算命中（假阳），而全小写的 key id 不存在。
-  # include 覆盖文本面：凭据最爱出现在 .md/.txt/.env/.json/.yml 里（贴一贴就进库），
-  # 只扫代码扩展名会重演「结构性不可见」——这与 over-long-line 那次是同一种疏漏。
+  # 不用 flags: i：真实 key id 只有大写前缀，加了 i 会把 `asia` + 16 位字母数字
+  # 这种普通串也判命中，而全小写的 key id 不存在。
+  # 文档里贴的示例 key 同样会被报——这是有意的：写得进 README 的 key 一样能用。
   - id: aws-access-key-id
     dimension: security
     severity: high
-    message: 版本库中出现 AWS access key id（AKIA/ASIA 前缀），等于泄露云账号凭据
+    message: 出现 AWS access key id（AKIA/ASIA 前缀）＝云账号凭据泄露，请立即吊销并轮换
     kind: pattern
     pattern: "(?:AKIA|ASIA)[0-9A-Z]{16}"
+    secret: true
+    # 凭据最爱落在文本面（.md/.txt/.env 里贴一贴就进库），只扫代码扩展名会重演
+    # 「结构性不可见」。
     include:
       - "**/*.md"
       - "**/*.txt"
