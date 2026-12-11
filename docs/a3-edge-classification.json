@@ -1,13 +1,28 @@
 {
  "_meta": {
-  "snapshotOf": "0.3.3",
-  "snapshotAt": "2026-12-02",
-  "note": "静态快照，无测试读取；当前读数用 node tests/smoke.mjs --debug-edges 现算"
+  "snapshotOf": "0.4.0",
+  "snapshotAt": "2026-12-11",
+  "note": "静态快照，无测试读取；当前读数用 node tests/smoke.mjs --debug-edges 现算",
+  "previousSnapshot": "0.3.3 / 2026-12-02"
+ },
+ "totals": {
+  "edges": 132,
+  "byCategory": {
+   "A": 43,
+   "B": 72,
+   "C": 9,
+   "N": 8
+  },
+  "byVerdict": {
+   "ok": 115,
+   "miss": 0,
+   "skip": 17
+  }
  },
  "rows": [
   {
    "file": "README.md",
-   "line": 75,
+   "line": 76,
    "raw": "package.json",
    "via": "tick",
    "kind": "name",
@@ -19,7 +34,7 @@
   },
   {
    "file": "README.md",
-   "line": 83,
+   "line": 84,
    "raw": "tests/smoke.mjs",
    "via": "tick",
    "kind": "path",
@@ -30,7 +45,7 @@
   },
   {
    "file": "README.md",
-   "line": 94,
+   "line": 95,
    "raw": "skills/ui-design/scripts/{shoot,chrome}.mjs",
    "via": "tick",
    "kind": "pattern",
@@ -42,7 +57,7 @@
   },
   {
    "file": "README.md",
-   "line": 97,
+   "line": 98,
    "raw": "desktop.md",
    "via": "tick",
    "kind": "name",
@@ -54,7 +69,7 @@
   },
   {
    "file": "README.md",
-   "line": 98,
+   "line": 99,
    "raw": "anti-slop.md",
    "via": "tick",
    "kind": "name",
@@ -66,7 +81,7 @@
   },
   {
    "file": "README.md",
-   "line": 99,
+   "line": 100,
    "raw": "a11y.md",
    "via": "tick",
    "kind": "name",
@@ -78,7 +93,7 @@
   },
   {
    "file": "README.md",
-   "line": 102,
+   "line": 107,
    "raw": "THIRD_PARTY_NOTICES.md",
    "via": "tick",
    "kind": "name",
@@ -90,7 +105,7 @@
   },
   {
    "file": "README.md",
-   "line": 102,
+   "line": 107,
    "raw": "PROVENANCE.json",
    "via": "tick",
    "kind": "name",
@@ -102,7 +117,7 @@
   },
   {
    "file": "README.md",
-   "line": 103,
+   "line": 108,
    "raw": "README.zh.md",
    "via": "tick",
    "kind": "name",
@@ -114,7 +129,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 42,
+   "line": 43,
    "raw": "SKILL.md",
    "via": "tick",
    "kind": "name",
@@ -122,19 +137,20 @@
    "base": "basenameIndex",
    "resolved": null,
    "verdict": "ok",
-   "matchCount": 5,
+   "matchCount": 6,
    "matches": [
+    "skills/apple-design/SKILL.md",
     "skills/ui-copy/SKILL.md",
     "skills/ui-craft/SKILL.md",
     "skills/ui-design/SKILL.md",
     "skills/ui-native/SKILL.md",
     "skills/ui-review/SKILL.md"
    ],
-   "note": "基名命中 5 处（集合名，多处命中属正确）"
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   },
   {
    "file": "README.zh.md",
-   "line": 68,
+   "line": 69,
    "raw": "cordis.patch.yml",
    "via": "tick",
    "kind": "name",
@@ -146,7 +162,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 109,
+   "line": 110,
    "raw": "cordis.patch.yml",
    "via": "tick",
    "kind": "name",
@@ -158,7 +174,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 118,
+   "line": 119,
    "raw": "package.json",
    "via": "tick",
    "kind": "name",
@@ -170,7 +186,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 126,
+   "line": 127,
    "raw": "tests/smoke.mjs",
    "via": "tick",
    "kind": "path",
@@ -181,7 +197,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 134,
+   "line": 137,
    "raw": "SKILL.md",
    "via": "tick",
    "kind": "name",
@@ -189,19 +205,20 @@
    "base": "basenameIndex",
    "resolved": null,
    "verdict": "ok",
-   "matchCount": 5,
+   "matchCount": 6,
    "matches": [
+    "skills/apple-design/SKILL.md",
     "skills/ui-copy/SKILL.md",
     "skills/ui-craft/SKILL.md",
     "skills/ui-design/SKILL.md",
     "skills/ui-native/SKILL.md",
     "skills/ui-review/SKILL.md"
    ],
-   "note": "基名命中 5 处（集合名，多处命中属正确）"
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   },
   {
    "file": "README.zh.md",
-   "line": 135,
+   "line": 138,
    "raw": "SKILL.md",
    "via": "tick",
    "kind": "name",
@@ -209,19 +226,20 @@
    "base": "basenameIndex",
    "resolved": null,
    "verdict": "ok",
-   "matchCount": 5,
+   "matchCount": 6,
    "matches": [
+    "skills/apple-design/SKILL.md",
     "skills/ui-copy/SKILL.md",
     "skills/ui-craft/SKILL.md",
     "skills/ui-design/SKILL.md",
     "skills/ui-native/SKILL.md",
     "skills/ui-review/SKILL.md"
    ],
-   "note": "基名命中 5 处（集合名，多处命中属正确）"
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   },
   {
    "file": "README.zh.md",
-   "line": 135,
+   "line": 138,
    "raw": "references/*.md",
    "via": "tick",
    "kind": "pattern",
@@ -233,7 +251,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 135,
+   "line": 140,
    "raw": "SKILL.md",
    "via": "tick",
    "kind": "name",
@@ -241,19 +259,20 @@
    "base": "basenameIndex",
    "resolved": null,
    "verdict": "ok",
-   "matchCount": 5,
+   "matchCount": 6,
    "matches": [
+    "skills/apple-design/SKILL.md",
     "skills/ui-copy/SKILL.md",
     "skills/ui-craft/SKILL.md",
     "skills/ui-design/SKILL.md",
     "skills/ui-native/SKILL.md",
     "skills/ui-review/SKILL.md"
    ],
-   "note": "基名命中 5 处（集合名，多处命中属正确）"
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   },
   {
    "file": "README.zh.md",
-   "line": 141,
+   "line": 150,
    "raw": "skills/ui-design/scripts/shoot.mjs",
    "via": "tick",
    "kind": "path",
@@ -264,7 +283,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 141,
+   "line": 150,
    "raw": "chrome.mjs",
    "via": "tick",
    "kind": "name",
@@ -276,7 +295,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 143,
+   "line": 152,
    "raw": "anti-slop.md",
    "via": "tick",
    "kind": "name",
@@ -288,7 +307,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 143,
+   "line": 152,
    "raw": "a11y.md",
    "via": "tick",
    "kind": "name",
@@ -300,7 +319,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 143,
+   "line": 152,
    "raw": "desktop.md",
    "via": "tick",
    "kind": "name",
@@ -312,7 +331,18 @@
   },
   {
    "file": "README.zh.md",
-   "line": 145,
+   "line": 154,
+   "raw": "docs/SPEC.md",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "docs/SPEC.md",
+   "verdict": "ok"
+  },
+  {
+   "file": "README.zh.md",
+   "line": 155,
    "raw": "PROVENANCE.json",
    "via": "tick",
    "kind": "name",
@@ -324,7 +354,7 @@
   },
   {
    "file": "README.zh.md",
-   "line": 145,
+   "line": 155,
    "raw": "THIRD_PARTY_NOTICES.md",
    "via": "tick",
    "kind": "name",
@@ -533,7 +563,108 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 44,
+   "line": 43,
+   "raw": "PROVENANCE.json",
+   "via": "tick",
+   "kind": "name",
+   "category": "B",
+   "base": "basenameIndex",
+   "resolved": "PROVENANCE.json",
+   "verdict": "ok",
+   "matchCount": 1
+  },
+  {
+   "file": "THIRD_PARTY_NOTICES.md",
+   "line": 47,
+   "raw": "skills/apple-design/SKILL.md",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "skills/apple-design/SKILL.md",
+   "verdict": "ok"
+  },
+  {
+   "file": "THIRD_PARTY_NOTICES.md",
+   "line": 48,
+   "raw": "skills/apple-design/README.md",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "skills/apple-design/README.md",
+   "verdict": "ok"
+  },
+  {
+   "file": "THIRD_PARTY_NOTICES.md",
+   "line": 48,
+   "raw": "skills/apple-design/AGENTS.md",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "skills/apple-design/AGENTS.md",
+   "verdict": "ok"
+  },
+  {
+   "file": "THIRD_PARTY_NOTICES.md",
+   "line": 51,
+   "raw": "skills/apple-design/scripts/pull-hig.mjs",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "skills/apple-design/scripts/pull-hig.mjs",
+   "verdict": "ok"
+  },
+  {
+   "file": "THIRD_PARTY_NOTICES.md",
+   "line": 53,
+   "raw": "docs/SPEC.md",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "docs/SPEC.md",
+   "verdict": "ok"
+  },
+  {
+   "file": "THIRD_PARTY_NOTICES.md",
+   "line": 55,
+   "raw": "AGENTS.md",
+   "via": "tick",
+   "kind": "name",
+   "category": "B",
+   "base": "basenameIndex",
+   "resolved": "skills/apple-design/AGENTS.md",
+   "verdict": "ok",
+   "matchCount": 1
+  },
+  {
+   "file": "THIRD_PARTY_NOTICES.md",
+   "line": 55,
+   "raw": "skills/apple-design/README.md",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "skills/apple-design/README.md",
+   "verdict": "ok"
+  },
+  {
+   "file": "THIRD_PARTY_NOTICES.md",
+   "line": 55,
+   "raw": "tests/smoke.mjs",
+   "via": "tick",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
+   "resolved": "tests/smoke.mjs",
+   "verdict": "ok"
+  },
+  {
+   "file": "THIRD_PARTY_NOTICES.md",
+   "line": 64,
    "raw": "desktop.md",
    "via": "tick",
    "kind": "name",
@@ -545,7 +676,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 48,
+   "line": 68,
    "raw": "skills/ui-craft/references/hierarchy.md",
    "via": "tick",
    "kind": "path",
@@ -556,7 +687,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 49,
+   "line": 69,
    "raw": "skills/ui-craft/references/spacing.md",
    "via": "tick",
    "kind": "path",
@@ -567,7 +698,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 50,
+   "line": 70,
    "raw": "skills/ui-craft/references/typography.md",
    "via": "tick",
    "kind": "path",
@@ -578,7 +709,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 51,
+   "line": 71,
    "raw": "skills/ui-craft/references/color.md",
    "via": "tick",
    "kind": "path",
@@ -589,7 +720,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 52,
+   "line": 72,
    "raw": "skills/ui-craft/references/depth.md",
    "via": "tick",
    "kind": "path",
@@ -600,7 +731,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 53,
+   "line": 73,
    "raw": "skills/ui-craft/references/imagery.md",
    "via": "tick",
    "kind": "path",
@@ -611,7 +742,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 54,
+   "line": 74,
    "raw": "skills/ui-craft/references/polish.md",
    "via": "tick",
    "kind": "path",
@@ -622,7 +753,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 58,
+   "line": 78,
    "raw": "skills/ui-craft/references/anti-slop.md",
    "via": "tick",
    "kind": "path",
@@ -633,7 +764,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 59,
+   "line": 79,
    "raw": "skills/ui-craft/references/a11y.md",
    "via": "tick",
    "kind": "path",
@@ -644,7 +775,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 68,
+   "line": 88,
    "raw": "skills/ui-design/SKILL.md",
    "via": "tick",
    "kind": "path",
@@ -655,7 +786,7 @@
   },
   {
    "file": "THIRD_PARTY_NOTICES.md",
-   "line": 68,
+   "line": 88,
    "raw": "skills/ui-design/references/direction.md",
    "via": "tick",
    "kind": "path",
@@ -666,7 +797,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 90,
+   "line": 96,
    "raw": "SKILL.md",
    "via": "tick",
    "kind": "name",
@@ -674,19 +805,20 @@
    "base": "basenameIndex",
    "resolved": null,
    "verdict": "ok",
-   "matchCount": 5,
+   "matchCount": 6,
    "matches": [
+    "skills/apple-design/SKILL.md",
     "skills/ui-copy/SKILL.md",
     "skills/ui-craft/SKILL.md",
     "skills/ui-design/SKILL.md",
     "skills/ui-native/SKILL.md",
     "skills/ui-review/SKILL.md"
    ],
-   "note": "基名命中 5 处（集合名，多处命中属正确）"
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   },
   {
    "file": "docs/SPEC.md",
-   "line": 90,
+   "line": 96,
    "raw": "references/*.md",
    "via": "tick",
    "kind": "pattern",
@@ -698,7 +830,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 96,
+   "line": 103,
    "raw": "scripts/shoot.mjs",
    "via": "tick",
    "kind": "dirdesc",
@@ -710,7 +842,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 97,
+   "line": 104,
    "raw": "SKILL.md",
    "via": "tick",
    "kind": "name",
@@ -718,19 +850,20 @@
    "base": "basenameIndex",
    "resolved": null,
    "verdict": "ok",
-   "matchCount": 5,
+   "matchCount": 6,
    "matches": [
+    "skills/apple-design/SKILL.md",
     "skills/ui-copy/SKILL.md",
     "skills/ui-craft/SKILL.md",
     "skills/ui-design/SKILL.md",
     "skills/ui-native/SKILL.md",
     "skills/ui-review/SKILL.md"
    ],
-   "note": "基名命中 5 处（集合名，多处命中属正确）"
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   },
   {
    "file": "docs/SPEC.md",
-   "line": 97,
+   "line": 104,
    "raw": "references/evidence.md",
    "via": "tick",
    "kind": "dirdesc",
@@ -742,7 +875,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 107,
+   "line": 114,
    "raw": "skills/ui-design/SKILL.md",
    "via": "tick",
    "kind": "path",
@@ -753,7 +886,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 119,
+   "line": 126,
    "raw": "references/evidence.md",
    "via": "tick",
    "kind": "dirdesc",
@@ -764,7 +897,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 120,
+   "line": 127,
    "raw": "references/review-protocol.md",
    "via": "tick",
    "kind": "dirdesc",
@@ -775,7 +908,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 129,
+   "line": 136,
    "raw": "references/direction.md",
    "via": "tick",
    "kind": "dirdesc",
@@ -786,7 +919,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 134,
+   "line": 141,
    "raw": "references/structure.md",
    "via": "tick",
    "kind": "dirdesc",
@@ -797,7 +930,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 139,
+   "line": 146,
    "raw": "references/evidence.md",
    "via": "tick",
    "kind": "dirdesc",
@@ -808,7 +941,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 141,
+   "line": 148,
    "raw": "report.json",
    "via": "tick",
    "kind": "nonedge",
@@ -820,7 +953,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 146,
+   "line": 153,
    "raw": "references/review-protocol.md",
    "via": "tick",
    "kind": "dirdesc",
@@ -831,7 +964,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 148,
+   "line": 155,
    "raw": "skills/ui-review/references/scoring.md",
    "via": "tick",
    "kind": "path",
@@ -842,7 +975,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 152,
+   "line": 159,
    "raw": "references/{visual-language,motion,scroll-narrative,media,layout-and-viewport}.md",
    "via": "tick",
    "kind": "pattern",
@@ -854,7 +987,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 154,
+   "line": 161,
    "raw": "visual-language.md",
    "via": "tick",
    "kind": "name",
@@ -866,19 +999,18 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 155,
-   "raw": "motion.md",
+   "line": 162,
+   "raw": "references/motion.md",
    "via": "tick",
-   "kind": "name",
+   "kind": "dirdesc",
    "category": "B",
-   "base": "basenameIndex",
+   "base": "skill:ui-design",
    "resolved": "skills/ui-design/references/motion.md",
-   "verdict": "ok",
-   "matchCount": 1
+   "verdict": "ok"
   },
   {
    "file": "docs/SPEC.md",
-   "line": 156,
+   "line": 163,
    "raw": "scroll-narrative.md",
    "via": "tick",
    "kind": "name",
@@ -890,7 +1022,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 157,
+   "line": 164,
    "raw": "media.md",
    "via": "tick",
    "kind": "name",
@@ -902,7 +1034,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 158,
+   "line": 165,
    "raw": "layout-and-viewport.md",
    "via": "tick",
    "kind": "name",
@@ -914,7 +1046,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 161,
+   "line": 168,
    "raw": "scripts/shoot.mjs",
    "via": "tick",
    "kind": "dirdesc",
@@ -925,7 +1057,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 161,
+   "line": 168,
    "raw": "scripts/chrome.mjs",
    "via": "tick",
    "kind": "dirdesc",
@@ -936,7 +1068,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 165,
+   "line": 172,
    "raw": "skills/ui-review/SKILL.md",
    "via": "tick",
    "kind": "path",
@@ -947,7 +1079,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 165,
+   "line": 172,
    "raw": "references/scoring.md",
    "via": "tick",
    "kind": "dirdesc",
@@ -958,7 +1090,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 165,
+   "line": 172,
    "raw": "references/report-template.md",
    "via": "tick",
    "kind": "dirdesc",
@@ -969,7 +1101,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 171,
+   "line": 178,
    "raw": ".ui-studio/<任务名>/review-<轮次>.md",
    "via": "tick",
    "kind": "pattern",
@@ -981,7 +1113,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 174,
+   "line": 181,
    "raw": "scoring.md",
    "via": "tick",
    "kind": "name",
@@ -993,7 +1125,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 175,
+   "line": 182,
    "raw": "report-template.md",
    "via": "tick",
    "kind": "name",
@@ -1005,7 +1137,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 177,
+   "line": 184,
    "raw": "skills/ui-craft/SKILL.md",
    "via": "tick",
    "kind": "path",
@@ -1016,7 +1148,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 181,
+   "line": 188,
    "raw": "desktop.md",
    "via": "tick",
    "kind": "name",
@@ -1028,7 +1160,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 185,
+   "line": 192,
    "raw": "hierarchy.md",
    "via": "tick",
    "kind": "name",
@@ -1040,7 +1172,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 186,
+   "line": 193,
    "raw": "spacing.md",
    "via": "tick",
    "kind": "name",
@@ -1052,31 +1184,29 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 187,
-   "raw": "typography.md",
+   "line": 194,
+   "raw": "references/typography.md",
    "via": "tick",
-   "kind": "name",
+   "kind": "dirdesc",
    "category": "B",
-   "base": "basenameIndex",
+   "base": "skill:ui-craft",
    "resolved": "skills/ui-craft/references/typography.md",
-   "verdict": "ok",
-   "matchCount": 1
+   "verdict": "ok"
   },
   {
    "file": "docs/SPEC.md",
-   "line": 188,
-   "raw": "color.md",
+   "line": 195,
+   "raw": "references/color.md",
    "via": "tick",
-   "kind": "name",
+   "kind": "dirdesc",
    "category": "B",
-   "base": "basenameIndex",
+   "base": "skill:ui-craft",
    "resolved": "skills/ui-craft/references/color.md",
-   "verdict": "ok",
-   "matchCount": 1
+   "verdict": "ok"
   },
   {
    "file": "docs/SPEC.md",
-   "line": 189,
+   "line": 196,
    "raw": "depth.md",
    "via": "tick",
    "kind": "name",
@@ -1088,7 +1218,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 190,
+   "line": 197,
    "raw": "imagery.md",
    "via": "tick",
    "kind": "name",
@@ -1100,7 +1230,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 191,
+   "line": 198,
    "raw": "polish.md",
    "via": "tick",
    "kind": "name",
@@ -1112,7 +1242,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 192,
+   "line": 199,
    "raw": "anti-slop.md",
    "via": "tick",
    "kind": "name",
@@ -1124,7 +1254,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 193,
+   "line": 200,
    "raw": "a11y.md",
    "via": "tick",
    "kind": "name",
@@ -1136,7 +1266,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 194,
+   "line": 201,
    "raw": "desktop.md",
    "via": "tick",
    "kind": "name",
@@ -1148,7 +1278,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 199,
+   "line": 206,
    "raw": "package.json",
    "via": "tick",
    "kind": "name",
@@ -1160,7 +1290,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 200,
+   "line": 207,
    "raw": "./package.json",
    "via": "tick",
    "kind": "path",
@@ -1171,7 +1301,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 201,
+   "line": 208,
    "raw": "cordis.patch.yml",
    "via": "tick",
    "kind": "name",
@@ -1183,7 +1313,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 204,
+   "line": 211,
    "raw": "lib/index.js",
    "via": "tick",
    "kind": "path",
@@ -1194,19 +1324,18 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 208,
-   "raw": "README.md",
+   "line": 215,
+   "raw": "./README.md",
    "via": "tick",
-   "kind": "name",
-   "category": "B",
-   "base": "basenameIndex",
+   "kind": "path",
+   "category": "A",
+   "base": "repoRoot",
    "resolved": "README.md",
-   "verdict": "ok",
-   "matchCount": 1
+   "verdict": "ok"
   },
   {
    "file": "docs/SPEC.md",
-   "line": 208,
+   "line": 215,
    "raw": "README.zh.md",
    "via": "tick",
    "kind": "name",
@@ -1218,7 +1347,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 210,
+   "line": 217,
    "raw": "THIRD_PARTY_NOTICES.md",
    "via": "tick",
    "kind": "name",
@@ -1230,7 +1359,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 213,
+   "line": 220,
    "raw": "PROVENANCE.json",
    "via": "tick",
    "kind": "name",
@@ -1242,7 +1371,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 214,
+   "line": 221,
    "raw": "tests/smoke.mjs",
    "via": "tick",
    "kind": "path",
@@ -1253,7 +1382,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 218,
+   "line": 225,
    "raw": "skills/ui-design/scripts/shoot.mjs",
    "via": "tick",
    "kind": "path",
@@ -1264,7 +1393,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 248,
+   "line": 255,
    "raw": "shoot.mjs",
    "via": "tick",
    "kind": "name",
@@ -1276,7 +1405,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 248,
+   "line": 255,
    "raw": "chrome.mjs",
    "via": "tick",
    "kind": "name",
@@ -1288,7 +1417,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 255,
+   "line": 263,
    "raw": "tests/smoke.mjs",
    "via": "tick",
    "kind": "path",
@@ -1299,7 +1428,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 258,
+   "line": 266,
    "raw": "SKILL.md",
    "via": "tick",
    "kind": "name",
@@ -1307,19 +1436,20 @@
    "base": "basenameIndex",
    "resolved": null,
    "verdict": "ok",
-   "matchCount": 5,
+   "matchCount": 6,
    "matches": [
+    "skills/apple-design/SKILL.md",
     "skills/ui-copy/SKILL.md",
     "skills/ui-craft/SKILL.md",
     "skills/ui-design/SKILL.md",
     "skills/ui-native/SKILL.md",
     "skills/ui-review/SKILL.md"
    ],
-   "note": "基名命中 5 处（集合名，多处命中属正确）"
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   },
   {
    "file": "docs/SPEC.md",
-   "line": 259,
+   "line": 268,
    "raw": "references/*.md",
    "via": "tick",
    "kind": "pattern",
@@ -1331,7 +1461,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 259,
+   "line": 268,
    "raw": "SKILL.md",
    "via": "tick",
    "kind": "name",
@@ -1339,19 +1469,20 @@
    "base": "basenameIndex",
    "resolved": null,
    "verdict": "ok",
-   "matchCount": 5,
+   "matchCount": 6,
    "matches": [
+    "skills/apple-design/SKILL.md",
     "skills/ui-copy/SKILL.md",
     "skills/ui-craft/SKILL.md",
     "skills/ui-design/SKILL.md",
     "skills/ui-native/SKILL.md",
     "skills/ui-review/SKILL.md"
    ],
-   "note": "基名命中 5 处（集合名，多处命中属正确）"
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   },
   {
    "file": "docs/SPEC.md",
-   "line": 261,
+   "line": 270,
    "raw": "SKILL.md",
    "via": "tick",
    "kind": "name",
@@ -1359,19 +1490,20 @@
    "base": "basenameIndex",
    "resolved": null,
    "verdict": "ok",
-   "matchCount": 5,
+   "matchCount": 6,
    "matches": [
+    "skills/apple-design/SKILL.md",
     "skills/ui-copy/SKILL.md",
     "skills/ui-craft/SKILL.md",
     "skills/ui-design/SKILL.md",
     "skills/ui-native/SKILL.md",
     "skills/ui-review/SKILL.md"
    ],
-   "note": "基名命中 5 处（集合名，多处命中属正确）"
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   },
   {
    "file": "docs/SPEC.md",
-   "line": 261,
+   "line": 270,
    "raw": "references/...md",
    "via": "tick",
    "kind": "pattern",
@@ -1383,7 +1515,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 262,
+   "line": 271,
    "raw": ".mjs",
    "via": "tick",
    "kind": "pattern",
@@ -1395,7 +1527,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 262,
+   "line": 271,
    "raw": "lib/index.js",
    "via": "tick",
    "kind": "path",
@@ -1406,7 +1538,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 262,
+   "line": 271,
    "raw": "tests/smoke.mjs",
    "via": "tick",
    "kind": "path",
@@ -1417,7 +1549,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 262,
+   "line": 271,
    "raw": "scripts/*.mjs",
    "via": "tick",
    "kind": "pattern",
@@ -1429,7 +1561,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 263,
+   "line": 272,
    "raw": "package.json",
    "via": "tick",
    "kind": "name",
@@ -1441,7 +1573,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 269,
+   "line": 278,
    "raw": ".auditrules.yml",
    "via": "tick",
    "kind": "name",
@@ -1453,7 +1585,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 274,
+   "line": 283,
    "raw": "PROVENANCE.json",
    "via": "tick",
    "kind": "name",
@@ -1465,7 +1597,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 275,
+   "line": 284,
    "raw": "skills/ui-design/scripts/shoot.mjs",
    "via": "tick",
    "kind": "path",
@@ -1476,7 +1608,7 @@
   },
   {
    "file": "docs/SPEC.md",
-   "line": 276,
+   "line": 285,
    "raw": "tests/auditrules-sync.mjs",
    "via": "tick",
    "kind": "path",
@@ -1484,6 +1616,27 @@
    "base": "repoRoot",
    "resolved": "tests/auditrules-sync.mjs",
    "verdict": "ok"
+  },
+  {
+   "file": "docs/SPEC.md",
+   "line": 288,
+   "raw": "SKILL.md",
+   "via": "tick",
+   "kind": "name",
+   "category": "B",
+   "base": "basenameIndex",
+   "resolved": null,
+   "verdict": "ok",
+   "matchCount": 6,
+   "matches": [
+    "skills/apple-design/SKILL.md",
+    "skills/ui-copy/SKILL.md",
+    "skills/ui-craft/SKILL.md",
+    "skills/ui-design/SKILL.md",
+    "skills/ui-native/SKILL.md",
+    "skills/ui-review/SKILL.md"
+   ],
+   "note": "基名命中 6 处（集合名，多处命中属正确）"
   }
  ]
 }
