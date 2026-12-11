@@ -86,7 +86,7 @@ file). Do not copy these commands into an install directory.
 
 ```powershell
 # run from the repository root (which has tests/ and docs/SPEC.md)
-node tests/smoke.mjs                  # SPEC §9七项, prints PASS n / FAIL n
+node tests/smoke.mjs                  # every SPEC §9 check, prints PASS n / FAIL n
 node tests/smoke.mjs --root <dir>     # check any directory (used to prove it fails on bad input)
 ```
 

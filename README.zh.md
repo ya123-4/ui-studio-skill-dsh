@@ -128,13 +128,21 @@ pnpm add file:<仓库根>
 
 ```powershell
 # 在仓库根目录（含 tests/ 与 docs/SPEC.md）执行
-node tests/smoke.mjs                 # SPEC §9 七项，逐条打印 PASS n / FAIL n，任一失败退出码 1
+node tests/smoke.mjs                 # SPEC §9 的全部检查项，逐条打印 PASS n / FAIL n，任一失败退出码 1
 node tests/smoke.mjs --root <目录>    # 检查任意目录；用来证明坏输入真的会 FAIL
 ```
 
-七项检查：必填文件、`SKILL.md` frontmatter / `name` / `description` 200–400 字符、
-篇幅上限（`SKILL.md` ≤ 12KB、`references/*.md` ≤ 8KB）、禁词扫描、`SKILL.md` 相对链接存在性、
-`node --check`、`package.json` 的 `files` 覆盖全部上架文件（打包产物与 `tests/`、`docs/` 除外）。
+SPEC §9 的检查项，编号与 docs/SPEC.md 第 9 节一一对应：
+1. 必填文件存在；
+2. `SKILL.md` frontmatter、`name` 等于目录名、`description` 200–400 字符、含「用于/不用于」；
+3. 篇幅上限（`SKILL.md` ≤ 12KB、`references/*.md` ≤ 8KB）；
+4. 全文禁词扫描；
+5. `SKILL.md` 里的 references 相对链接真实存在；
+6. `node --check` 通过全部脚本模块；
+7. package.json 的 files 字段覆盖全部上架文件（打包产物与 `tests/`、`docs/` 除外）；
+8. G1 引用边：skill 内 .md 的 markdown 链接与反引号相对路径必须真实存在；
+9. G2 引用边：根文档（两份 README、第三方声明、本规格）的引用按基准顺序探测，miss 即 FAIL；
+10. 宿主调用契约：以子进程验证入口加载、命令注册与坏配置回退。
 
 ## 许可证与第三方
 
