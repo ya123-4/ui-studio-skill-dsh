@@ -1,7 +1,7 @@
 {
-  "$comment": "ui-studio-skill-dsh 上架文件的来源与许可证台账（`tests/` 与 `docs/` 是仓库内开发/契约文件，不随包发布，故不在此登记）。method: verbatim=原样复制（仅加来源注释头）/ adapted=提炼改写 / original=本团队原创。任何新增上架文件都必须在这里补一行。`package.json` 由 npm 强制打包，`tests/smoke.mjs` 的 isShipped() 不把它计入「上架文件」，但这里仍登记，因此条目数比 smoke 报的上架文件数多 1（当前 182 条 = 上架文件 181 + package.json；其中 `skills/apple-design/**` 133 条是 dickwu/apple-design-skill 的原样副本，MIT，Copyright (c) 2026 Peilin Wu）。",
+  "$comment": "ui-studio-skill-dsh 上架文件的来源与许可证台账（`tests/` 与 `docs/` 是仓库内开发/契约文件，不随包发布，故不在此登记）。method: verbatim=原样复制（仅加来源注释头）/ adapted=提炼改写 / original=本团队原创。任何新增上架文件都必须在这里补一行。`package.json` 由 npm 强制打包，`tests/smoke.mjs` 的 isShipped() 不把它计入「上架文件」，但这里仍登记，因此条目数比 smoke 报的上架文件数多 1（当前 186 条 = 上架文件 185 + package.json；其中 `skills/apple-design/**` 133 条是 dickwu/apple-design-skill 的原样副本，MIT，Copyright (c) 2026 Peilin Wu）。",
   "package": "ui-studio-skill-dsh",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "license": "MIT",
   "methods": {
     "verbatim": "原样复制，未改逻辑（只加来源注释头）",
@@ -203,6 +203,26 @@
     },
     "skills/ui-native/references/compose-pitfalls.md": {
       "source": "ui-studio-skill-dsh（本团队自写，非上游复制）；七个坑的判据由本团队按 Compose 布局/状态/无障碍文档推导，点击区差值示例为语义推导而非官方数字，逐项见文末「数值来源表」",
+      "license": "MIT",
+      "method": "original"
+    },
+    "skills/ui-assembly/SKILL.md": {
+      "source": "ui-studio-skill-dsh（本团队自写）；8 条装配检查、诊断顺序与三档门禁口径为原创，门禁结构参考 taste-skill 的 gate 结构（MIT），未复制其文件",
+      "license": "MIT",
+      "method": "original"
+    },
+    "skills/ui-assembly/references/assembly-ledger.md": {
+      "source": "ui-studio-skill-dsh（本团队自写）；六列形态账本与「怎么填才不算糊弄」判据为原创，未复制上游文件",
+      "license": "MIT",
+      "method": "original"
+    },
+    "skills/ui-assembly/references/measure-recipes.md": {
+      "source": "ui-studio-skill-dsh（本团队自写）；对比度脚本按 W3C WCAG 2.1 公开公式编写，dp 换算与固定区留白判据为本团队实测整理（含 640dpi 设备），未复制上游文件",
+      "license": "MIT",
+      "method": "original"
+    },
+    "skills/ui-assembly/references/gate-pattern.md": {
+      "source": "ui-studio-skill-dsh（本团队自写）；三档结构与「豁免上限」思路参考 taste-skill（MIT），上限取 5、不可豁免四类、静默收尾判据为本团队原创",
       "license": "MIT",
       "method": "original"
     },

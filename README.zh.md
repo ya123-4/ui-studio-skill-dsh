@@ -2,7 +2,7 @@
 
 给 DeepSeek Harness（DSH）加两层能力的 skill 插件包：**可判定的设计判断**与**真实画面取证闭环**。
 
-MIT · v0.4.0 · 6 个 skill + 3 个零模型斜杠命令。
+MIT · v0.4.1 · 7 个 skill + 3 个零模型斜杠命令。
 
 ---
 
@@ -29,7 +29,7 @@ MIT · v0.4.0 · 6 个 skill + 3 个零模型斜杠命令。
 
 ## 装了什么
 
-### 六个 skill
+### 七个 skill
 
 | skill | 用于 | 不用于 |
 |---|---|---|
@@ -39,6 +39,7 @@ MIT · v0.4.0 · 6 个 skill + 3 个零模型斜杠命令。
 | `ui-copy` | 写或改中文软件界面文案：按钮、菜单、空态、错误提示、加载等待、确认对话框、设置项与引导气泡 | 营销长文与落地页文案、学术写作与论文润色、代码注释与接口文档；只改文字，不改布局与交互结构 |
 | `ui-native` | Android / Compose 界面的设计判断：M3 参数取哪一档（tonal surface 层级、type scale 只用 5–7 档、shape 与 elevation 分档）、组件形态怎么选（TopAppBar 四型、导航 3–5 项与 Rail / Drawer、FAB 与 Card）、Android 独有约束（48dp 触摸目标而非 44px、inset 与手势区、密度档、200% 字体缩放）、设计视角的 Compose 陷阱 | Compose API 写法与重组性能、设计流程或评审（那是 `ui-design` / `ui-review`）；通用数值判据引用 `ui-craft` |
 | `apple-design` | iOS / macOS / 跨端界面（HIG 口径）的评审与改进：可访问性、排版、配色、布局、导航、组件、暗色模式、Liquid Glass、视觉一致性；截图、Figma、线框稿、源码都能作为输入 | 写业务代码、Android / Compose 专有参数（那是 `ui-native`）、从零定方向与流程（那是 `ui-design`）。**它是第三方原样副本**：dickwu/apple-design-skill（MIT），正文为英文，不做中文改写 |
+| `ui-assembly` | 多屏界面逐屏实现后的**装配一致性**检查：跨屏同类元素是否取同一 token、灰阶用途分级与对比度、危险语义是否唯一、对外素材与构建是否同代、渐变动效有无叙事依据、同层项外观与行为是否同层、固定区留白、一行信息件数；产出形态账本与 FAIL/WARN/WAIVER 三档结论 | 单页视觉质量与取值查表（那是 `ui-craft`）、从零定方向与整体改版流程（那是 `ui-design`）、只读五维评分与出报告（那是 `ui-review`）、Android / Compose 参数与组件形态（那是 `ui-native`）；不改代码、不判功能对错 |
 
 触发边界的完整描述写在每个 `SKILL.md` 的 `description` 里。
 
@@ -118,7 +119,7 @@ pnpm add file:<仓库根>
 
 1. 从 profile 的 `package.json` 里把 `ui-studio-skill-dsh` 从 `dsh.profile.bundles` 删掉；
 2. 在 profile 目录 `pnpm remove ui-studio-skill-dsh`；
-3. 完全退出并重启 DSH —— 三个命令与六个 skill 一起消失；
+3. 完全退出并重启 DSH —— 三个命令与七个 skill 一起消失；
 4. 可选：删掉各项目下的 `.ui-studio/`（里面只有截图与评审报告，属运行时产物，已写进 `.gitignore`）。
 
 ## 自检

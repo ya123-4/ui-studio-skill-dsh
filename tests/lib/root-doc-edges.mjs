@@ -12,7 +12,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** 六个 skill 的目录名（SPEC §4）：五个自研 + `apple-design`（vendored 第三方原样副本，MIT）。 */
-export const SKILL_DIRS = ['ui-design', 'ui-review', 'ui-craft', 'ui-copy', 'ui-native', 'apple-design']
+export const SKILL_DIRS = ['ui-design', 'ui-review', 'ui-craft', 'ui-copy', 'ui-native', 'ui-assembly', 'apple-design']
 
 /** 遍历时整体跳过的目录。 */
 export const SKIP_DIRS = new Set(['.git', 'node_modules', '.ui-studio', 'tmp'])

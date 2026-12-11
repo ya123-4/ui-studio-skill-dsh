@@ -141,6 +141,11 @@ const REQUIRED_FILES = [
   'skills/ui-native/references/android-density.md',
   'skills/ui-native/references/components-craft.md',
   'skills/ui-native/references/compose-pitfalls.md',
+  // ui-assembly
+  'skills/ui-assembly/SKILL.md',
+  'skills/ui-assembly/references/assembly-ledger.md',
+  'skills/ui-assembly/references/measure-recipes.md',
+  'skills/ui-assembly/references/gate-pattern.md',
   // apple-design（vendored 第三方原样副本，见 THIRD_PARTY_NOTICES.md §2）：
   // 整目录 133 文件不逐条列进必填清单，只登记入口文件；逐文件台账在 PROVENANCE.json（133 条 verbatim）。
   'skills/apple-design/SKILL.md',

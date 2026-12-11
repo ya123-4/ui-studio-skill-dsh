@@ -14,8 +14,8 @@
 
 ## 2. 交付物形态
 
-一个 DSH skill 插件包：`ui-studio-skill-dsh` v0.4.0，MIT。
-装进 `~/.dsh/profiles/desktop`，注册 6 个 skill（5 个自研 + 1 个 vendored 第三方原样副本）+ 3 个零模型命令。
+一个 DSH skill 插件包：`ui-studio-skill-dsh` v0.4.1，MIT。
+装进 `~/.dsh/profiles/desktop`，注册 7 个 skill（6 个自研 + 1 个 vendored 第三方原样副本）+ 3 个零模型命令。
 
 **不做**：桌面 UI 面板、daemon、任何联网服务、任何付费/推广内容。
 
@@ -64,6 +64,9 @@ ui-studio-skill-dsh/
 │   │   ├── SKILL.md                 [native]
 │   │   └── references/{m3-visual,android-density,
 │   │                   components-craft,compose-pitfalls}.md [native]
+│   ├── ui-assembly/
+│   │   ├── SKILL.md                 [assembly] 装配一致性 8 条检查 + 三档门禁
+│   │   └── references/{assembly-ledger,measure-recipes,gate-pattern}.md [assembly]
 │   └── apple-design/                [vendored] 第三方原样副本，MIT（dickwu/apple-design-skill）
 │       ├── SKILL.md                 29,357 B（上游原文，不改）
 │       ├── README.md / AGENTS.md / LICENSE
@@ -73,7 +76,7 @@ ui-studio-skill-dsh/
 
 **只写自己的行**。需要改别人的文件，回头报 Lead，不要直接动。
 
-## 4. 六个 skill 的触发边界（必须写进 description）
+## 4. 七个 skill 的触发边界（必须写进 description）
 
 | skill | 用于 | **不用于** |
 |---|---|---|
@@ -83,6 +86,7 @@ ui-studio-skill-dsh/
 | `ui-copy` | 写或改中文软件界面文案：按钮、菜单、空态、错误提示、加载等待、确认对话框、设置项与引导气泡 | 营销长文与落地页文案、学术写作与论文润色、代码注释与接口文档；只改文字，不改布局与交互结构 |
 | `ui-native` | Android / Compose 界面的设计判断：M3 参数取哪一档（tonal surface 层级、type scale 只用 5–7 档、shape 与 elevation 分档）、组件形态怎么选（TopAppBar 四型、导航 3–5 项与 Rail / Drawer、FAB 与 Card）、Android 独有约束（48dp 触摸目标而非 44px、inset 与手势区、密度档、200% 字体缩放）、设计视角的 Compose 陷阱 | Compose API 写法与重组性能（走 adaptive、jetpack-compose-performance、navigation-3、edge-to-edge）、设计流程或评审（走 ui-design、ui-review）；通用数值判据引用 ui-craft |
 | `apple-design` | iOS / macOS / 跨端界面（HIG 口径）的评审与改进：可访问性、排版、配色、布局、导航、组件、暗色模式、Liquid Glass、视觉一致性；输入可以是截图、Figma、线框稿或源码 | 写业务代码、Android / Compose 专有参数（走 `ui-native`）；从零定界面方向与流程（走 `ui-design`）；中文界面文案（走 `ui-copy`） |
+| `ui-assembly` | 多屏界面逐屏实现后的装配一致性检查：跨屏同类元素是否取同一 token、灰阶用途分级与对比度、危险语义是否唯一、对外素材与构建是否同代、渐变动效有无叙事依据、同层项外观与行为是否同层、固定区留白、一行信息件数；产出形态账本与 FAIL/WARN/WAIVER 三档结论 | 单页视觉质量与取值查表（走 `ui-craft`）、从零定方向与整体改版流程（走 `ui-design`）、只读五维评分与出报告（走 `ui-review`）、Android/Compose 参数与组件形态（走 `ui-native`）；不改代码、不判功能对错 |
 
 与已装 skill 的区分必须写在 description 里：
 - `ui-review` 要区别于 open-design 的 `critique`（那个偏单文件 HTML 报告与五维打分，不强制截图取证）；
@@ -203,7 +207,7 @@ ui-studio-skill-dsh/
 每篇验收：≤8KB；开头 3 行说明"什么时候读这篇"；至少 6 条带数值或可观察判据的规则；末尾一行来源标注。
 
 ### 6.10 根文件［scaffold］
-- `package.json`：name `ui-studio-skill-dsh`、version `0.4.0`、MIT、`type: module`、`main: ./lib/index.js`、
+- `package.json`：name `ui-studio-skill-dsh`、version `0.4.1`、MIT、`type: module`、`main: ./lib/index.js`、
   exports 含 `.` 与 `./package.json`、`files` 列全、`dsh.bundle.patch: ./cordis.patch.yml`、`engines.node >= 20`。
 - `cordis.patch.yml`：**两条 insert**——(1) `@deepseek-ai/dsh-skill-filesystem`，`includeDefaultRoots: false`，
   `bundledSkillDir` 用与 humanizer/open-design 相同的 `!!js` 表达式从 `baseUrl` 解析本包 `skills` 目录；
@@ -286,7 +290,7 @@ topic 只接受白名单：`m3-visual android-density components-craft compose-p
 自研代码（`lib/**`、`tests/**` 及 `skills/**` 其余文件）不适用，超阈值照旧靠拆分解决，不靠豁免。
 
 `skills/apple-design/**` 是 **vendored**（上游 dickwu/apple-design-skill，MIT，Copyright (c) 2026 Peilin Wu）：§5.3 的体积上限对它**整目录豁免**（`SKILL.md` 29,357 B；`references/**` 128 篇里 53 篇 > 8 KB；`references/hig/**` 是 HIG 正文的本地副本，版权归 Apple，**不得再分发**）。
-自研 skill（`ui-design`、`ui-review`、`ui-craft`、`ui-copy`、`ui-native`）仍按原阈值，超了照旧拆篇。
+自研 skill（`ui-design`、`ui-review`、`ui-craft`、`ui-copy`、`ui-native`、`ui-assembly`）仍按原阈值，超了照旧拆篇。
 
 输出 `PASS n / FAIL n` 明细，任一 FAIL 退出码 1。
 **必须能用反例证明它真的会失败**（Lead 会人为造一个坏文件跑一次，期望非 0 退出）。

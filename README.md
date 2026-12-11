@@ -3,7 +3,7 @@
 A DeepSeek Harness (DSH) skill bundle that adds the two things page-template packs do not give you:
 **judgeable design decisions** and a **real screenshot evidence loop**.
 
-MIT · v0.4.0 · DSH profile plugin (6 skills + 3 zero-model slash commands).
+MIT · v0.4.1 · DSH profile plugin (7 skills + 3 zero-model slash commands).
 
 ## What it installs
 
@@ -15,6 +15,7 @@ MIT · v0.4.0 · DSH profile plugin (6 skills + 3 zero-model slash commands).
 | `ui-copy` | writing or rewriting Chinese software UI copy: buttons, menus, empty states, error messages, loading states, confirm dialogs, settings labels, coach marks | marketing long-form and landing-page copy, academic writing and paper polishing, code comments and API docs; it changes words only, never layout or interaction |
 | `ui-native` | design judgement for Android / Compose screens: which Material 3 value to pick (tonal surface levels, a 5–7 step type scale, shape and elevation tiers), which component form to use (the four TopAppBar types, 3–5 navigation destinations with Rail / Drawer, FAB, Card), Android-only constraints (48dp touch targets rather than 44px, insets and gesture areas, density tiers, 200% font scaling), and the Compose pitfalls that change what users see | Compose API how-to, recomposition performance, design process or review (that is `ui-design` / `ui-review`); general measurable rules stay in `ui-craft` |
 | `apple-design` | reviewing or improving iOS / macOS / cross-platform UI against Apple's Human Interface Guidelines: accessibility, typography, colour, layout, navigation, components, dark mode, Liquid Glass, visual consistency; screenshots, Figma files, wireframes and source all work as input | writing business code, Android / Compose specifics (that is `ui-native`), choosing a direction from scratch (that is `ui-design`). It is a **verbatim third-party copy** of `dickwu/apple-design-skill` (MIT), kept in English and not rewritten |
+| `ui-assembly` | **assembly consistency** across screens after each one is built: same-token values for the same element type, a greyscale usage tier with pass/fail contrast, one single danger semantic, shipped screenshots in sync with the current build, motion bound to a product variable, items on one layer sharing look and behaviour, fixed bars leaving enough clearance, and at most three things per row; produces a shape ledger plus a FAIL/WARN/WAIVER verdict | single-screen quality and value lookup (that is `ui-craft`), choosing a direction or running a redesign (that is `ui-design`), read-only five-axis scoring and reports (that is `ui-review`), Android / Compose parameters and component forms (that is `ui-native`); it does not edit code and does not judge functional correctness |
 
 Three slash commands, all **zero-model** (output goes to the UI and session log, never into model context):
 
@@ -75,7 +76,7 @@ the profile Loader `baseUrl` via `createRequire(baseUrl).resolve('ui-studio-skil
 
 1. Remove `ui-studio-skill-dsh` from `dsh.profile.bundles` in the profile `package.json`.
 2. `pnpm remove ui-studio-skill-dsh` in the profile directory.
-3. Fully restart DSH. The three commands and all six skills disappear together.
+3. Fully restart DSH. The three commands and all seven skills disappear together.
 4. Optional: delete `.ui-studio/` folders in your projects (screenshots and review reports only).
 
 ## Self-check
