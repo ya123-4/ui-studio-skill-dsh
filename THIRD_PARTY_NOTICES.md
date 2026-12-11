@@ -36,7 +36,27 @@ skill 正文分三类来源。**每个文件的实际来源以 `PROVENANCE.json`
 
 ---
 
-## 2. 《Refactoring UI》思想来源（read-x/refactoring-ui-zh）
+## 2. dickwu/apple-design-skill
+
+- 仓库：`dickwu/apple-design-skill`（README 里的安装命令是 `npx skills add dickwu/apple-design-skill`）
+- 许可证：MIT，`Copyright (c) 2026 Peilin Wu`
+- 并入范围：`skills/apple-design/**` 共 **133 个文件、1,296,263 B**，**原样复制、一个字节未改**（`PROVENANCE.json` 里逐条记为 `method: verbatim`）：
+
+| 内容 | 数据 |
+|---|---|
+| `skills/apple-design/SKILL.md` | 29,357 B |
+| `skills/apple-design/README.md` / `skills/apple-design/AGENTS.md` / `skills/apple-design/LICENSE` | 11,879 B / 7,205 B / 1,087 B |
+| `skills/apple-design/references/**` | 128 个文件（其中 53 篇 > 8 KB） |
+| `skills/apple-design/references/hig/**` | Apple HIG 正文的本地副本 |
+| `skills/apple-design/scripts/pull-hig.mjs` | 34,935 B |
+
+- **为什么不改写成中文**：verbatim 是这次并入的前提——改一个字就不再是原样副本，上游更新也无法再用哈希比对。代价是本文件里那些 `SKILL.md ≤ 12 KB`、`references/*.md ≤ 8 KB` 的篇幅上限对 `skills/apple-design/**` 整目录豁免（见 `docs/SPEC.md` §9），自研 skill 仍按原阈值。
+- **HIG 正文版权归 Apple**：`skills/apple-design/references/hig/**` 只是按需查阅的本地副本，**不得再分发**；本包不因此对 Apple 的文档主张任何许可，也没有把它们当作 MIT 内容再授权。
+- 上游 `AGENTS.md` / `skills/apple-design/README.md` 里提到的 **GEMINI.md**、**.cursorrules**、**.github/FUNDING.yml** 属上游**仓库级**文件，安装后的 skill 目录本身不含它们；本次按源目录 133 个文件全量并入，所以这些名字在本包内没有对应文件（`tests/smoke.mjs` 第 8 项把它们作为「已知上游仓级引用」单独列出，不做存在性判定）。
+
+---
+
+## 3. 《Refactoring UI》思想来源（read-x/refactoring-ui-zh）
 
 - 原书：《Refactoring UI》，作者 **Adam Wathan & Steve Schoger**，版权属原作者。
 - 参考物：`read-x/refactoring-ui-zh` —— **非官方个人译文，没有 LICENSE 文件**。
@@ -60,7 +80,7 @@ skill 正文分三类来源。**每个文件的实际来源以 `PROVENANCE.json`
 
 ---
 
-## 3. houxin0010/distinctive-ai-design
+## 4. houxin0010/distinctive-ai-design
 
 - 许可证：**无 LICENSE 文件**。
 - 处理方式：只借鉴其公开描述的**流程思想**——"默认给 3 个方向比较"与"两轮收敛、每轮只改 1–3 处"。
@@ -69,7 +89,7 @@ skill 正文分三类来源。**每个文件的实际来源以 `PROVENANCE.json`
 
 ---
 
-## 4. nexu-io/open-design（Apache-2.0）
+## 5. nexu-io/open-design（Apache-2.0）
 
 - 处理方式：**不复制任何文件**。
 - 只在正文里按 skill 名做路由指引：要页面模板、品牌 tokens 时用已装的 open-design 模板类 skill；评审时说明本包 `ui-review` 与它的 `critique` 的区别（`critique` 产出自包含 HTML 报告、不强制截图取证）。
@@ -77,7 +97,7 @@ skill 正文分三类来源。**每个文件的实际来源以 `PROVENANCE.json`
 
 ---
 
-## 5. 标准与工具
+## 6. 标准与工具
 
 - 对比度、焦点可见、键盘可达、reduced-motion、200% 缩放等数值依据 **W3C WCAG 2.1 AA** 公开标准（公开文档，可自由引用其数值）。
 - 截图脚本依赖本机已安装的 Chrome / Chromium / Edge；本包不分发浏览器。

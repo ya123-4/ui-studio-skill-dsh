@@ -3,7 +3,7 @@
 A DeepSeek Harness (DSH) skill bundle that adds the two things page-template packs do not give you:
 **judgeable design decisions** and a **real screenshot evidence loop**.
 
-MIT · v0.3.3 · DSH profile plugin (5 skills + 3 zero-model slash commands).
+MIT · v0.4.0 · DSH profile plugin (6 skills + 3 zero-model slash commands).
 
 ## What it installs
 
@@ -14,6 +14,7 @@ MIT · v0.3.3 · DSH profile plugin (5 skills + 3 zero-model slash commands).
 | `ui-craft` | looking up one measurable rule: which spacing step, how to fix hierarchy, contrast thresholds, how to remove the "AI look" | when a full process is needed (that is `ui-design`) |
 | `ui-copy` | writing or rewriting Chinese software UI copy: buttons, menus, empty states, error messages, loading states, confirm dialogs, settings labels, coach marks | marketing long-form and landing-page copy, academic writing and paper polishing, code comments and API docs; it changes words only, never layout or interaction |
 | `ui-native` | design judgement for Android / Compose screens: which Material 3 value to pick (tonal surface levels, a 5–7 step type scale, shape and elevation tiers), which component form to use (the four TopAppBar types, 3–5 navigation destinations with Rail / Drawer, FAB, Card), Android-only constraints (48dp touch targets rather than 44px, insets and gesture areas, density tiers, 200% font scaling), and the Compose pitfalls that change what users see | Compose API how-to, recomposition performance, design process or review (that is `ui-design` / `ui-review`); general measurable rules stay in `ui-craft` |
+| `apple-design` | reviewing or improving iOS / macOS / cross-platform UI against Apple's Human Interface Guidelines: accessibility, typography, colour, layout, navigation, components, dark mode, Liquid Glass, visual consistency; screenshots, Figma files, wireframes and source all work as input | writing business code, Android / Compose specifics (that is `ui-native`), choosing a direction from scratch (that is `ui-design`). It is a **verbatim third-party copy** of `dickwu/apple-design-skill` (MIT), kept in English and not rewritten |
 
 Three slash commands, all **zero-model** (output goes to the UI and session log, never into model context):
 
@@ -74,7 +75,7 @@ the profile Loader `baseUrl` via `createRequire(baseUrl).resolve('ui-studio-skil
 
 1. Remove `ui-studio-skill-dsh` from `dsh.profile.bundles` in the profile `package.json`.
 2. `pnpm remove ui-studio-skill-dsh` in the profile directory.
-3. Fully restart DSH. The three commands and all five skills disappear together.
+3. Fully restart DSH. The three commands and all six skills disappear together.
 4. Optional: delete `.ui-studio/` folders in your projects (screenshots and review reports only).
 
 ## Self-check
@@ -99,5 +100,9 @@ desktop-window rules; two of the nine carry non-book material (team observations
 WCAG 2.1 AA numbers in `a11y.md`). The four `ui-native` references are all team-written: Material 3
 numbers are read from the material3 1.3.1 AAR bytecode constants and the rest is device measurement
 plus project-level rules, each listed in the file's own source table.
+`skills/apple-design/**` (133 files, 1,296,263 B) is a **verbatim** copy of `dickwu/apple-design-skill`
+(MIT, Copyright (c) 2026 Peilin Wu) — its own README, AGENTS.md and LICENSE included, byte for byte, kept
+in English and not rewritten. The HIG text under `references/hig/**` stays Apple's copyright: it is a local
+copy for on-demand reading, not a relicense, and must not be redistributed.
 See `THIRD_PARTY_NOTICES.md` and `PROVENANCE.json` for the per-file ledger.
 Full documentation is in `README.zh.md`.

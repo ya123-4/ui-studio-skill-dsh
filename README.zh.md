@@ -2,7 +2,7 @@
 
 给 DeepSeek Harness（DSH）加两层能力的 skill 插件包：**可判定的设计判断**与**真实画面取证闭环**。
 
-MIT · v0.3.3 · 5 个 skill + 3 个零模型斜杠命令。
+MIT · v0.4.0 · 6 个 skill + 3 个零模型斜杠命令。
 
 ---
 
@@ -29,7 +29,7 @@ MIT · v0.3.3 · 5 个 skill + 3 个零模型斜杠命令。
 
 ## 装了什么
 
-### 五个 skill
+### 六个 skill
 
 | skill | 用于 | 不用于 |
 |---|---|---|
@@ -38,6 +38,7 @@ MIT · v0.3.3 · 5 个 skill + 3 个零模型斜杠命令。
 | `ui-craft` | 查具体规则：间距取哪个值、层级怎么修、颜色怎么配、AI 味怎么去 | 需要走完整流程时（那是 `ui-design`）、只读评审打分（那是 `ui-review`） |
 | `ui-copy` | 写或改中文软件界面文案：按钮、菜单、空态、错误提示、加载等待、确认对话框、设置项与引导气泡 | 营销长文与落地页文案、学术写作与论文润色、代码注释与接口文档；只改文字，不改布局与交互结构 |
 | `ui-native` | Android / Compose 界面的设计判断：M3 参数取哪一档（tonal surface 层级、type scale 只用 5–7 档、shape 与 elevation 分档）、组件形态怎么选（TopAppBar 四型、导航 3–5 项与 Rail / Drawer、FAB 与 Card）、Android 独有约束（48dp 触摸目标而非 44px、inset 与手势区、密度档、200% 字体缩放）、设计视角的 Compose 陷阱 | Compose API 写法与重组性能、设计流程或评审（那是 `ui-design` / `ui-review`）；通用数值判据引用 `ui-craft` |
+| `apple-design` | iOS / macOS / 跨端界面（HIG 口径）的评审与改进：可访问性、排版、配色、布局、导航、组件、暗色模式、Liquid Glass、视觉一致性；截图、Figma、线框稿、源码都能作为输入 | 写业务代码、Android / Compose 专有参数（那是 `ui-native`）、从零定方向与流程（那是 `ui-design`）。**它是第三方原样副本**：dickwu/apple-design-skill（MIT），正文为英文，不做中文改写 |
 
 触发边界的完整描述写在每个 `SKILL.md` 的 `description` 里。
 
@@ -117,7 +118,7 @@ pnpm add file:<仓库根>
 
 1. 从 profile 的 `package.json` 里把 `ui-studio-skill-dsh` 从 `dsh.profile.bundles` 删掉；
 2. 在 profile 目录 `pnpm remove ui-studio-skill-dsh`；
-3. 完全退出并重启 DSH —— 三个命令与五个 skill 一起消失；
+3. 完全退出并重启 DSH —— 三个命令与六个 skill 一起消失；
 4. 可选：删掉各项目下的 `.ui-studio/`（里面只有截图与评审报告，属运行时产物，已写进 `.gitignore`）。
 
 ## 自检
@@ -142,4 +143,5 @@ node tests/smoke.mjs --root <目录>    # 检查任意目录；用来证明坏�
 - `skills/ui-design/references/` 里 5 篇是同一项目的**中文提炼改编**。
 - `skills/ui-craft/references/` 10 篇均本团队自写：其中 9 篇提炼《Refactoring UI》(Adam Wathan & Steve Schoger) 的**思想**，无译文句子复制（`anti-slop.md` 约一半条目是本团队观察，`a11y.md` 的数值取自 W3C WCAG 2.1 AA 公开标准）；`desktop.md` 为桌面窗口口径，非原书内容。
 - `skills/ui-native/references/` 4 篇均本团队自写：M3 数值从 material3 1.3.1 AAR 字节码常量取（`TypeScaleTokens` / `ShapeTokens` / `ElevationTokens` / `ColorLight|DarkTokens` / 各组件 Tokens），其余为真机实测与项目级取值，逐篇末尾有「数值来源表」。
+- `skills/apple-design/**` 共 133 个文件、1,296,263 B，是 `dickwu/apple-design-skill`（MIT，Copyright (c) 2026 Peilin Wu）的**原样副本，一个字节未改**（含它自己的 README / AGENTS / LICENSE）；其中 `references/hig/**` 是 Apple HIG 正文的本地副本，**版权归 Apple，不得再分发**。因此篇幅上限对它整目录豁免，见 `docs/SPEC.md` §9。
 - 逐文件来源与 `method`（verbatim / adapted / original）见 `PROVENANCE.json`，逐条版权说明见 `THIRD_PARTY_NOTICES.md`。

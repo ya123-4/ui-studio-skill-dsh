@@ -51,6 +51,25 @@ const REPORT_TEMPLATE_MAX_BYTES = 6 * 1024
 const DESCRIPTION_MIN_CHARS = 200
 const DESCRIPTION_MAX_CHARS = 400
 
+/** 第三方原样并入的 skill（vendored）：`skills/<目录名>`。
+ *
+ * `apple-design` 是 dickwu/apple-design-skill 的整棵原样副本（MIT，Copyright (c) 2026 Peilin Wu），
+ * `PROVENANCE.json` 里 133 条全部记为 `method: verbatim`。**改一个字就不再是 verbatim**，
+ * 所以「本仓自研 skill 才适用」的两条约定对它不适用，各自只豁免**这一条约定**，不做整文件放行：
+ *
+ *   * §5.2 的「description 必须含『用于』与『不用于』」——它是中文自研正文的写作约定，
+ *     上游 description 是英文（实测 342 字符，200–400 区间照常校验），加中文词就破坏 verbatim；
+ *   * §5.3 的篇幅上限（`SKILL.md` ≤ 12 KB、`references/*.md` ≤ 8 KB）——上游数据本身就超过：
+ *     `SKILL.md` 29,357 B；`references/**` 128 个文件里 53 篇 > 8 KB；`references/hig/**` 123 页
+ *     HIG 正文（单篇最大 `references/hig/accessibility.md` 17,193 B）。理由与 `shoot.mjs` 的
+ *     vendored 先例一致：第三方原样副本，拆篇或删内容都会让它不再是同名同内容的上游文件。
+ *
+ * 这两条豁免都**逐次打印**成通过项（带实得数据），不是静默跳过；其余检查（frontmatter 的
+ * name = 目录名、description 200–400 字符、禁词扫描、相对链接、node --check、files 覆盖、
+ * 两个引用边检查）对 `skills/apple-design/**` **照常生效，不豁免**。
+ */
+const VENDORED_SKILL_DIRS = new Set(['apple-design'])
+
 /** SPEC §5.5 / §9.4：全文禁词。 */
 const BANNED_TOKENS = ['CLAUDE_SKILL_DIR', 'allowed-tools', 'oilloil.org', 'recommend_once', 'OIL_UPDATE_CHECK']
 
@@ -122,6 +141,9 @@ const REQUIRED_FILES = [
   'skills/ui-native/references/android-density.md',
   'skills/ui-native/references/components-craft.md',
   'skills/ui-native/references/compose-pitfalls.md',
+  // apple-design（vendored 第三方原样副本，见 THIRD_PARTY_NOTICES.md §2）：
+  // 整目录 133 文件不逐条列进必填清单，只登记入口文件；逐文件台账在 PROVENANCE.json（133 条 verbatim）。
+  'skills/apple-design/SKILL.md',
 ]
 
 // ---------------------------------------------------------------------------
@@ -238,6 +260,16 @@ function checkSkillFrontmatter(root) {
     })
 
     const missing = ['用于', '不用于'].filter((token) => !text.includes(token))
+    if (VENDORED_SKILL_DIRS.has(dir)) {
+      // 见 VENDORED_SKILL_DIRS 的注释：中文「用于/不用于」是自研正文约定，vendored 英文原文加词即破坏 verbatim。
+      const hits = 2 - missing.length
+      entries.push({
+        ok: true,
+        label: `${relativePath} · 「用于/不用于」约定对 vendored 第三方副本不适用（实得 ${hits}/2，不改上游正文）`,
+        detail: `description 为英文原文（${count} 字符），逐字保持上游写法；改写即破坏 PROVENANCE.json 的 verbatim 记录`,
+      })
+      continue
+    }
     entries.push({
       ok: missing.length === 0,
       label: `${relativePath} · description 含「用于」与「不用于」`,
@@ -251,6 +283,26 @@ function checkSizes(root) {
   const entries = []
   const targets = []
   for (const dir of SKILL_DIRS) {
+    // vendored 第三方原样副本：整目录豁免 SPEC §5.3 的篇幅上限（理由与数据见 VENDORED_SKILL_DIRS 注释）。
+    if (VENDORED_SKILL_DIRS.has(dir)) {
+      const skillPath = `skills/${dir}/SKILL.md`
+      const skillBytes = exists(root, skillPath) ? statSync(join(root, skillPath)).size : 0
+      const refs = walkFiles(root).filter((relativePath) => relativePath.startsWith(`skills/${dir}/references/`) && relativePath.endsWith('.md'))
+      const over = refs.filter((relativePath) => statSync(join(root, relativePath)).size > REFERENCE_MD_MAX_BYTES)
+      const maxRef = over
+        .map((relativePath) => ({ relativePath, bytes: statSync(join(root, relativePath)).size }))
+        .sort((a, b) => b.bytes - a.bytes)[0]
+      entries.push({
+        ok: true,
+        label:
+          `skills/${dir}/** · 篇幅上限整目录豁免（vendored 第三方原样副本，改动即破坏 verbatim）` +
+          `：SKILL.md ${skillBytes}B（上限 ${SKILL_MD_MAX_BYTES}B）；references/ 共 ${refs.length} 篇、` +
+          `${over.length} 篇 > ${REFERENCE_MD_MAX_BYTES}B` +
+          (maxRef ? `，最大 ${maxRef.relativePath} ${maxRef.bytes}B` : ''),
+        detail: `依据：PROVENANCE.json 里这 ${walkFiles(join(root, 'skills', dir)).length} 个文件全部是 method=verbatim（dickwu/apple-design-skill，MIT）；先例是 skills/ui-design/scripts/shoot.mjs 的 vendored 豁免——拆篇或删内容都会让它不再是与上游同名同内容的那份文件`,
+      })
+      continue
+    }
     const skillPath = `skills/${dir}/SKILL.md`
     if (exists(root, skillPath)) targets.push({ path: skillPath, limit: SKILL_MD_MAX_BYTES })
     const referencesDir = join(root, 'skills', dir, 'references')
@@ -397,6 +449,61 @@ function normalizeReferenceTarget(raw, isLink) {
   return target
 }
 
+/** 逐行标记「是否在围栏代码块内」：``` / ~~~ 围栏里的内容是原文示例，不是本仓的导航边。
+ *
+ * 迁入 apple-design 后新增 1 条：`skills/apple-design/README.md` 用 ```markdown 演示「把上游仓库作为
+ * submodule 挂到 `.design-rules` 之后怎么引用」，那里面写的是**另一个项目的安装布局**
+ * （`.design-rules/SKILL.md`）——本仓没有、也不该有它。判成「示例」而不是逐条开白名单，
+ * 因为围栏块本来就是示例区；围栏外的真实断链仍然照常 FAIL。
+ */
+function fencedLineFlags(text) {
+  const flags = []
+  let open = null
+  for (const line of text.split('\n')) {
+    const match = /^\s{0,3}(`{3,}|~{3,})/.exec(line)
+    if (open) {
+      flags.push(true)
+      if (match && match[1][0] === open[0] && match[1].length >= open.length) open = null
+    } else if (match) {
+      open = match[1]
+      flags.push(true)
+    } else {
+      flags.push(false)
+    }
+  }
+  return flags
+}
+
+/** `skills/<x>/references/**` 里写 `references/yyy.md`：再按 **skill 根**试一次。
+ *
+ * 上游 HIG 页（`skills/apple-design/references/hig/*.md`）用 skill 根口径互相引用：`references/hig/liquid-glass.md`
+ * 第 104 行指 `references/code-audit.md`，文件实际在 `skills/apple-design/references/code-audit.md`。
+ * 本仓自研 skill 的 references 只有一层，这条兜底只在 fileDir 解析失败时才试，不改变既有判定。
+ */
+function skillRootReferenceTarget(root, relativePath, target) {
+  const match = /^skills\/([a-z0-9-]+)\/references\//.exec(relativePath)
+  if (!match || !target.startsWith('references/')) return null
+  return resolve(root, `skills/${match[1]}`, target)
+}
+
+/** 已知「上游仓级文件」引用：文件在上游仓库根，安装后的 skill 目录不含它。
+ *
+ * 来自 `skills/apple-design/AGENTS.md`（上游文件表里那行 **GEMINI.md**）与
+ * `skills/apple-design/README.md`（Antigravity 段落「把它的 GEMINI.md 放在你项目规则旁边」）：
+ * 上游仓库根有 GEMINI.md，本次按 skill 源目录 133 文件全量并入，所以本包内没有这个文件。
+ * 逐条白名单（`文件|目标`），不整文件豁免、也不算 WARN——但每次运行都以通过项打印出来，不静默吞掉。
+ */
+const UPSTREAM_REPO_LEVEL_ABSENT = new Map([
+  [
+    'skills/apple-design/AGENTS.md|GEMINI.md',
+    '上游仓库根有 GEMINI.md；本次按 skill 源目录 133 文件全量并入，不含仓库级入口文件（见 THIRD_PARTY_NOTICES.md 第 2 节）',
+  ],
+  [
+    'skills/apple-design/README.md|GEMINI.md',
+    '同上：上游 README 的 Antigravity 段落说的是「把它的 GEMINI.md 放到你自己的项目规则旁边」，不是本仓内的文件',
+  ],
+])
+
 function checkMarkdownReferenceEdges(root) {
   const entries = []
   // 只扫上架 skill 内容：README / THIRD_PARTY_NOTICES / docs 里的 `.md` 多为第三方上游列、
@@ -407,6 +514,8 @@ function checkMarkdownReferenceEdges(root) {
   const TICK_PATTERN = /`([^`\n]+)`/g
   let edges = 0
   let filtered = 0
+  let fencedSkipped = 0
+  let skillRootResolved = 0
 
   for (const relativePath of files) {
     let text
@@ -416,6 +525,7 @@ function checkMarkdownReferenceEdges(root) {
       continue
     }
     const lines = text.split('\n')
+    const fenced = fencedLineFlags(text)
     const baseDir = relativePath.includes('/') ? relativePath.slice(0, relativePath.lastIndexOf('/')) : ''
     const found = []
     for (const [pattern, isLink] of [
@@ -434,6 +544,11 @@ function checkMarkdownReferenceEdges(root) {
     }
 
     for (const { raw, target, line } of found.sort((a, b) => a.line - b.line)) {
+      // 围栏代码块里是示例/安装说明，不是本仓导航边（见 fencedLineFlags）。
+      if (fenced[line - 1]) {
+        fencedSkipped += 1
+        continue
+      }
       edges += 1
       const resolved = resolve(root, baseDir, target)
       const sourceLine = lines[line - 1] ?? ''
@@ -443,6 +558,31 @@ function checkMarkdownReferenceEdges(root) {
       const siblingRef = bare && byBasename.get(target)
       const ok = Boolean(siblingRef && siblingRef.length)
       if (ok) continue
+      if (/^\s*>/.test(sourceLine) && REF_EDGE_ATTRIBUTION.test(sourceLine)) {
+        entries.push({
+          ok: true,
+          warn: true,
+          label: `${relativePath}:${line} · ${raw}`,
+          detail: '出处行（`>` 引用块）指向上游项目路径，未做存在性判定',
+        })
+        continue
+      }
+      // 出处行判定在前：那类路径指上游仓库（`改编自 oil-ui 的 references/motion.md`），
+      // 恰好与本文件同名同路径，若让 skill 根兜底先跑，这 5 条会被「解析成功」吞掉，变成假 ok。
+      const skillRootTarget = skillRootReferenceTarget(root, relativePath, target)
+      if (skillRootTarget && existsSync(skillRootTarget)) {
+        skillRootResolved += 1
+        continue
+      }
+      const upstreamAbsent = UPSTREAM_REPO_LEVEL_ABSENT.get(`${relativePath}|${target}`)
+      if (upstreamAbsent) {
+        entries.push({
+          ok: true,
+          label: `${relativePath}:${line} · ${raw} · 已知上游仓级引用（不做存在性判定）`,
+          detail: upstreamAbsent,
+        })
+        continue
+      }
       if (/^\s*>/.test(sourceLine) && REF_EDGE_ATTRIBUTION.test(sourceLine)) {
         entries.push({
           ok: true,
@@ -462,9 +602,13 @@ function checkMarkdownReferenceEdges(root) {
     }
   }
 
+  const extras = []
+  if (filtered) extras.push(`另跳过 ${filtered} 个非路径片段`)
+  if (fencedSkipped) extras.push(`围栏代码块内 ${fencedSkipped} 条按示例跳过`)
+  if (skillRootResolved) extras.push(`${skillRootResolved} 条按 skill 根口径解析成功`)
   entries.push({
     ok: true,
-    label: `扫描 ${files.length} 个 .md · 共 ${edges} 条相对引用边${filtered ? `（另跳过 ${filtered} 个非路径片段）` : ''}`,
+    label: `扫描 ${files.length} 个 .md · 共 ${edges} 条相对引用边${extras.length ? `（${extras.join('；')}）` : ''}`,
   })
   return entries
 }

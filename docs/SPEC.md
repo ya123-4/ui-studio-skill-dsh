@@ -14,8 +14,8 @@
 
 ## 2. 交付物形态
 
-一个 DSH skill 插件包：`ui-studio-skill-dsh` v0.3.3，MIT。
-装进 `~/.dsh/profiles/desktop`，注册 5 个 skill + 3 个零模型命令。
+一个 DSH skill 插件包：`ui-studio-skill-dsh` v0.4.0，MIT。
+装进 `~/.dsh/profiles/desktop`，注册 6 个 skill（5 个自研 + 1 个 vendored 第三方原样副本）+ 3 个零模型命令。
 
 **不做**：桌面 UI 面板、daemon、任何联网服务、任何付费/推广内容。
 
@@ -60,15 +60,20 @@ ui-studio-skill-dsh/
 │   │   ├── SKILL.md                 [craft]
 │   │   └── references/{hierarchy,spacing,typography,color,depth,
 │   │                   imagery,polish,anti-slop,a11y,desktop}.md [craft]
-│   └── ui-native/
-│       ├── SKILL.md                 [native]
-│       └── references/{m3-visual,android-density,
-│                       components-craft,compose-pitfalls}.md [native]
+│   ├── ui-native/
+│   │   ├── SKILL.md                 [native]
+│   │   └── references/{m3-visual,android-density,
+│   │                   components-craft,compose-pitfalls}.md [native]
+│   └── apple-design/                [vendored] 第三方原样副本，MIT（dickwu/apple-design-skill）
+│       ├── SKILL.md                 29,357 B（上游原文，不改）
+│       ├── README.md / AGENTS.md / LICENSE
+│       ├── references/**            128 个文件（53 篇 > 8 KB），其中 hig/** 是 HIG 正文
+│       └── scripts/pull-hig.mjs     34,935 B
 ```
 
 **只写自己的行**。需要改别人的文件，回头报 Lead，不要直接动。
 
-## 4. 五个 skill 的触发边界（必须写进 description）
+## 4. 六个 skill 的触发边界（必须写进 description）
 
 | skill | 用于 | **不用于** |
 |---|---|---|
@@ -77,6 +82,7 @@ ui-studio-skill-dsh/
 | `ui-craft` | 查具体规则：间距取哪个值、层级怎么修、颜色怎么配、AI 味怎么去 | 需要走完整流程时（那是 ui-design） |
 | `ui-copy` | 写或改中文软件界面文案：按钮、菜单、空态、错误提示、加载等待、确认对话框、设置项与引导气泡 | 营销长文与落地页文案、学术写作与论文润色、代码注释与接口文档；只改文字，不改布局与交互结构 |
 | `ui-native` | Android / Compose 界面的设计判断：M3 参数取哪一档（tonal surface 层级、type scale 只用 5–7 档、shape 与 elevation 分档）、组件形态怎么选（TopAppBar 四型、导航 3–5 项与 Rail / Drawer、FAB 与 Card）、Android 独有约束（48dp 触摸目标而非 44px、inset 与手势区、密度档、200% 字体缩放）、设计视角的 Compose 陷阱 | Compose API 写法与重组性能（走 adaptive、jetpack-compose-performance、navigation-3、edge-to-edge）、设计流程或评审（走 ui-design、ui-review）；通用数值判据引用 ui-craft |
+| `apple-design` | iOS / macOS / 跨端界面（HIG 口径）的评审与改进：可访问性、排版、配色、布局、导航、组件、暗色模式、Liquid Glass、视觉一致性；输入可以是截图、Figma、线框稿或源码 | 写业务代码、Android / Compose 专有参数（走 `ui-native`）；从零定界面方向与流程（走 `ui-design`）；中文界面文案（走 `ui-copy`） |
 
 与已装 skill 的区分必须写在 description 里：
 - `ui-review` 要区别于 open-design 的 `critique`（那个偏单文件 HTML 报告与五维打分，不强制截图取证）；
@@ -89,6 +95,7 @@ ui-studio-skill-dsh/
    `description` 200–400 字，必须是"什么时候用 + 不用于什么"，不要形容词堆砌。
 3. **长度上限**：`SKILL.md` ≤ 12 KB；任意 `references/*.md` ≤ 8 KB。
    超了就拆成两篇或删内容——**宁可少写，不许灌水**。
+   （`skills/apple-design/**` 是 vendored 原样副本，整目录豁免本条，见 §9 末注；自研 skill 不适用该豁免。）
 4. **每条规则必须可判定**：给阈值、给反例、给检查动作。禁止"要有呼吸感""注意留白"这类无法执行的句子。
 5. **禁止 Claude Code 专有语法**：`${CLAUDE_SKILL_DIR}`、`allowed-tools`、`!` 反引号命令注入、`OIL_*` 环境变量。
 6. **禁止推广内容**：pro 版广告、购买链接、`recommend_once`、联网版本检查。
@@ -152,7 +159,7 @@ ui-studio-skill-dsh/
 ### 6.6 `references/{visual-language,motion,scroll-narrative,media,layout-and-viewport}.md`［oilrefs］
 改编自 oil-ui 的对应文件（MIT，见 §8）。**不是翻译全文**，是提炼成中文可执行手册：
 - `visual-language.md`：视觉层级（尺寸/颜色/字重/留白四种手段怎么选）、字体系统、色彩系统、空间系统、图标与风格统一、减法精修清单。
-- `motion.md`：三处基本动效（首次进入、动作反馈、状态过渡）、时长与缓动取值、减少动态效果、动效不该掩盖什么。
+- `references/motion.md`：三处基本动效（首次进入、动作反馈、状态过渡）、时长与缓动取值、减少动态效果、动效不该掩盖什么。
 - `scroll-narrative.md`：落地/品牌/发布/展览页的滚动叙事（区块出场、滑动驱动叙事、一镜到底的判据与代价）。
 - `media.md`：图从哪来、图承担什么（主信息 vs 情绪）、生成配图提示词要点、裁切与背景融合、实时 3D 与视频的取舍。
 - `layout-and-viewport.md`：视口清单、安全区、100%/200% 缩放、中文多行标题与窄屏换行、截图还原的精准对齐做法。
@@ -184,8 +191,8 @@ ui-studio-skill-dsh/
 |---|---|
 | `hierarchy.md` | 层级不只靠字号；颜色/字重/留白三种手段的适用场合；"去强调"优先于"加强调"；每屏一个主视觉；弱化次要信息的具体做法（降对比、降字号、缩图、去边框） |
 | `spacing.md` | 间距阶梯相邻档差 ≥25%；16px 基准；小尺寸端更密、大尺寸端更疏；**组内间距 < 组间间距**；留白"先给多再减"；不要用随手编的数值 |
-| `typography.md` | 字号关系随屏变化（大屏大字号，小屏收紧，差距不能等比）；行长 45–75 字符；行高取值区间；字重最多 2 档；长文本不做全大写/居中；数字对齐 |
-| `color.md` | 先定 8–10 档灰阶再上色；主色相 ≤2 个；对比度正文 ≥4.5:1、大字 ≥3:1；语义色（成功/警告/危险）不与品牌色混用；暗色模式不是反色 |
+| `references/typography.md` | 字号关系随屏变化（大屏大字号，小屏收紧，差距不能等比）；行长 45–75 字符；行高取值区间；字重最多 2 档；长文本不做全大写/居中；数字对齐 |
+| `references/color.md` | 先定 8–10 档灰阶再上色；主色相 ≤2 个；对比度正文 ≥4.5:1、大字 ≥3:1；语义色（成功/警告/危险）不与品牌色混用；暗色模式不是反色 |
 | `depth.md` | 阴影 vs 边框只选一种主要手段；光源统一在上方；阴影用两层（环境 + 接触）；层数 ≤3；不要用发光代替层级 |
 | `imagery.md` | 图承担主信息还是情绪；裁切要保住"焦点"；背景与页面融合的三种做法；贴图/纹理的克制用法；不要用图填满空白 |
 | `polish.md` | 对齐（左对齐成一条线）、孤立标点、空状态、加载与骨架、错误与重试、焦点环、悬停/按下、表格数字对齐、圆角与描边一致性、暗色下的对比 |
@@ -196,7 +203,7 @@ ui-studio-skill-dsh/
 每篇验收：≤8KB；开头 3 行说明"什么时候读这篇"；至少 6 条带数值或可观察判据的规则；末尾一行来源标注。
 
 ### 6.10 根文件［scaffold］
-- `package.json`：name `ui-studio-skill-dsh`、version `0.3.3`、MIT、`type: module`、`main: ./lib/index.js`、
+- `package.json`：name `ui-studio-skill-dsh`、version `0.4.0`、MIT、`type: module`、`main: ./lib/index.js`、
   exports 含 `.` 与 `./package.json`、`files` 列全、`dsh.bundle.patch: ./cordis.patch.yml`、`engines.node >= 20`。
 - `cordis.patch.yml`：**两条 insert**——(1) `@deepseek-ai/dsh-skill-filesystem`，`includeDefaultRoots: false`，
   `bundledSkillDir` 用与 humanizer/open-design 相同的 `!!js` 表达式从 `baseUrl` 解析本包 `skills` 目录；
@@ -205,7 +212,7 @@ ui-studio-skill-dsh/
   解析 `skillsRoot` 的方式与 bundledSkillDir 一致（`createRequire(baseUrl).resolve('ui-studio-skill-dsh/package.json')`），
   **不要**依赖 `process.cwd()` 找脚本；允许 config 覆盖 `scriptsPath`。
   三个命令（见 §7）。所有失败返回 `{kind:'error', text}`，绝不抛到注册表。
-- `README.md`（英文摘要）/ `README.zh.md`（主）：为什么做、与 open-design 的分工、装了什么、命令用法、
+- `./README.md`（英文摘要）/ `README.zh.md`（主）：为什么做、与 open-design 的分工、装了什么、命令用法、
   怎么卸载、许可证与第三方声明。
 - `THIRD_PARTY_NOTICES.md`：oil-ui（MIT, Copyright (c) 2026 oil-oil）逐文件列出改编/复制关系；
   refactoring-ui-zh（只提炼思想，无译文复制，《Refactoring UI》版权属原作者 Adam Wathan & Steve Schoger）；
@@ -249,6 +256,7 @@ topic 只接受白名单：`m3-visual android-density components-craft compose-p
 | read-x/refactoring-ui-zh | 无（个人非官方译文，原书版权属作者） | 只提炼思想、自己组织语言写成规则 | 复制任何译文句子；引用图片资产 |
 | houxin0010/distinctive-ai-design | 无 LICENSE | 只借鉴"3 个方向 / 两轮各改 1–3 处"这类流程思想 | 复制其文件、整段翻译其 SKILL.md |
 | nexu-io/open-design | Apache-2.0 | 不复制；引用其 skill 名做路由 | 复制其 craft 全文 |
+| dickwu/apple-design-skill | MIT（`Copyright (c) 2026 Peilin Wu`） | 整棵 133 文件、1,296,263 B 原样复制进 `skills/apple-design/**`，一个字节不改（`method: verbatim`） | 改写或翻译其正文（一改就不再是 verbatim）；再分发 `references/hig/**` 的 HIG 正文（版权归 Apple） |
 
 ## 9. 自检（scaffold 负责写，Lead 负责跑）
 
@@ -256,12 +264,13 @@ topic 只接受白名单：`m3-visual android-density components-craft compose-p
 
 1. 必填文件存在（§3 全清单）。
 2. 每个 `SKILL.md`：有 frontmatter；`name` 等于目录名；`description` 长度 200–400 字；含"用于"与"不用于"。
+   `apple-design` 是 vendored 原样副本：只跳过"含用于/不用于"这一条（英文原文，加词即破坏 verbatim），其余照常校验。
 3. 每个 `references/*.md` ≤ 8KB；`SKILL.md` ≤ 12KB。
 4. 全文禁词扫描：`CLAUDE_SKILL_DIR`、`allowed-tools`、`oilloil.org`、`recommend_once`、`OIL_UPDATE_CHECK`。
 5. `SKILL.md` 里所有 `references/...md` 相对链接真实存在。
 6. `node --check` 通过所有 `.mjs`（`lib/index.js`、`tests/smoke.mjs`、`scripts/*.mjs`）。
 7. `package.json` 的 `files` 覆盖全部上架文件。
-8. 上架 skill 内容的引用边（G1）：扫描 skills 下的全部 .md，markdown 链接与反引号里的相对路径必须真实存在；裸名按「同目录 → 同级 references → 全仓同名」兜底，基名多义只 WARN；`>` 出处行（改编自/摘自）指上游路径，只 WARN 不做存在性判定。
+8. 上架 skill 内容的引用边（G1）：扫描 skills 下的全部 .md，markdown 链接与反引号里的相对路径必须真实存在；裸名按「同目录 → 同级 references → 全仓同名」兜底，基名多义只 WARN；`>` 出处行（改编自/摘自）指上游路径，只 WARN 不做存在性判定。围栏代码块（``` / ~~~）里的内容按示例跳过；`references/**` 内层再写 `references/...` 时按 skill 根口径补一次探测；上游**仓库级**文件（上游仓库根有、安装后的 skill 目录不含，如 apple-design 的 GEMINI.md）逐条白名单，并以通过项打印，不静默吞掉。
 9. 根文档的引用边（G2）：四个根文档 README.md、README.zh.md、THIRD_PARTY_NOTICES.md、docs/SPEC.md（显式清单，不 glob docs/）。边分四类：A 路径型 / B 名称型 / C 模式型 / N 非仓库引用；路径基准按序探测：`fileDir` → `repoRoot` → 补 `skills/` 前缀 → 被描述 skill 的标题主语 → 全 skill 唯一命中；大小写逐段精确比对；A/B 类 `miss` = FAIL，C/N 只 skip；补前缀与裸名多义只 WARN。
 10. 宿主调用契约：smoke 以子进程方式跑 tests/host-load.mjs（UTF-8 解码，超时 30 秒），覆盖 import 契约（入口可加载、name / inject / apply 导出面）、假 ctx 下 apply() 注册 3 个命令（ui-shot / ui-craft / ui-native）、坏配置回退（~standard 校验把非法配置收成默认值，绝不抛到注册表）、以及 cordis.patch.yml 的结构与插入项。这一项不复制断言（tests/host-load.mjs 是单一事实源，可单独跑）；子进程末行不是 PASS 且 FAIL 0，或退出码非 0，即整项 FAIL，并把其 stdout / stderr 末尾若干行写进 detail，以便直接看出哪条断言挂了。
 
@@ -275,6 +284,9 @@ topic 只接受白名单：`m3-visual android-density components-craft compose-p
 （当前仅 `skills/ui-design/scripts/shoot.mjs`，上游 oil-oil/oil-ui v0.29.1，MIT）；任何规则字段的本地改写
 都要在 `tests/auditrules-sync.mjs` 的 `LOCAL_OVERRIDES` 登记，且只允许追加条目。
 自研代码（`lib/**`、`tests/**` 及 `skills/**` 其余文件）不适用，超阈值照旧靠拆分解决，不靠豁免。
+
+`skills/apple-design/**` 是 **vendored**（上游 dickwu/apple-design-skill，MIT，Copyright (c) 2026 Peilin Wu）：§5.3 的体积上限对它**整目录豁免**（`SKILL.md` 29,357 B；`references/**` 128 篇里 53 篇 > 8 KB；`references/hig/**` 是 HIG 正文的本地副本，版权归 Apple，**不得再分发**）。
+自研 skill（`ui-design`、`ui-review`、`ui-craft`、`ui-copy`、`ui-native`）仍按原阈值，超了照旧拆篇。
 
 输出 `PASS n / FAIL n` 明细，任一 FAIL 退出码 1。
 **必须能用反例证明它真的会失败**（Lead 会人为造一个坏文件跑一次，期望非 0 退出）。
